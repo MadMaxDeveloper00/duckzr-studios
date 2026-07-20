@@ -7,12 +7,11 @@ from "@/services/presence";
 export default function PresenceProvider() {
 
   useEffect(() => {
+    const connection = GetPresenceConnection();
 
     async function connectPresence() {
 
       try {
-
-        const connection = GetPresenceConnection();
 
         if (connection.state !== "Connected") {
           await connection.start();
@@ -39,10 +38,7 @@ export default function PresenceProvider() {
     connectPresence();
 
     return () => {
-
-      const connection = GetPresenceConnection();
       connection.stop();
-
     };
 
   }, []);
