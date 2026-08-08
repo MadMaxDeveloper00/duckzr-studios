@@ -41,5 +41,5 @@ yarn-error.log*
 next-env.d.ts
 
 # Duckzr Hub update binaries
-/public/downloads/Launcher/*.exe
-/public/downloads/Launcher/*.zip
+/public/downloads/launcher/*.exe
+/public/downloads/launcher/*.zip
