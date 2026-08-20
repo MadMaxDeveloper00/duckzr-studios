@@ -155,7 +155,7 @@ export default function LauncherPage() {
 
                 {/* DOWNLOAD */}
                 <a
-                  href="/downloads/DuckzrStudiosClient.exe"
+                  href="/downloads/DuckzrHubSetup.exe"
                   className="
                     group
                     relative
