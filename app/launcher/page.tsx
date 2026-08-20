@@ -351,7 +351,7 @@ export default function LauncherPage() {
 
                 <Image
                   src="/launcher-preview.png"
-                  alt="DuckzrStudios Client"
+                  alt="DuckzrHub Client"
                   width={1100}
                   height={650}
                   className="
@@ -428,7 +428,7 @@ export default function LauncherPage() {
               >
                 Download The Official
                 <br />
-                DuckzrStudios Client
+                DuckzrHub Client
               </h2>
 
               <p
@@ -451,7 +451,7 @@ export default function LauncherPage() {
 
             {/* RIGHT */}
             <a
-              href="/downloads/DuckzrStudiosClient.exe"
+              href="/downloads/DuckzrHubSetup.exe"
               className="
                 group
                 flex
@@ -477,7 +477,7 @@ export default function LauncherPage() {
               "
             >
 
-              Download
+              DOWNLOAD NOW
 
               <ArrowRight
                 size={18}
