@@ -1,214 +1,306 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import Link from "next/link";
+
+import {
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
+
 import {
   ChevronDown,
   ArrowRight,
   Search,
 } from "lucide-react";
 
-const newsData = [
+import {
+  getNews,
+} from "@/src/services/newsService";
 
-  {
-    id: 1,
-    category: "Studio",
-    title: "Welcome to DuckzrStudios!",
-    description:
-      "Welcome to the future of games, play games, talk with peaples on community's, and fun.",
-    image: "/news/news1.png",
-    author: 'Lucas "Duckzera" Oliveira/',
-    date: "May 18, 2026",
-    game: "Duckzr Studios",
-  },
+import type {
+  NewsArticle,
+} from "@/src/types/news";
 
-  {
-    id: 2,
-    category: "Studio",
-    title: "Duckzr Studios: A new era comming, celebrate with us!",
-    description:
-      "Discover our new brand identity, upcoming projects, and exciting plans for the future of gaming. Celebrate with DuckzrStudios!",
-    image: "/news/news2.png",
-    author: 'Lucas "Duckzera" Oliveira/',
-    date: "May 11, 2026",
-    game: "Veyra",
-  },
-
-  {
-    id: 3,
-    category: "Community",
-    title: "Ashen: A new game in development",
-    description:
-      "Ashen is a psicological horror game set in a dark and mysterious city, just remenber the sound is not ur enemy.",
-    image: "/news/news3.png",
-    author: 'Emily "ScaryHunter" Carter/',
-    date: "April 29, 2026",
-    game: "Ashen",
-  },
-
-  {
-    id: 4,
-    category: "Launcher",
-    title: "Launcher Performance Improvements",
-    description:
-      "Faster downloads, lower memory usage and redesigned patch system.",
-    image: "/news/news4.png",
-    author: 'Lucas "Duckzera" Oliveira/',
-    date: "April 18, 2026",
-    game: "Launcher",
-  },
-
-  {
-    id: 5,
-    category: "Esports",
-    title: "New Website of Duckzr Studios",
-    description:
-      "Check out our refreshed website and explore the latest updates about our games and company news.",
-    image: "/news/news5.png",
-    author: 'Nathan "Blitz" Walker/',
-    date: "April 11, 2026",
-    game: "Veyra",
-  },
-
-  {
-    id: 6,
-    category: "Update",
-    title: "New Dynamic Weather System",
-    description:
-      "Rain, fog and storms now dynamically affect visibility and gameplay.",
-    image: "/news/news6.png",
-    author: 'Sophia "Nyx" Silva/',
-    date: "March 28, 2026",
-    game: "Veyra",
-  },
-
-  {
-    id: 7,
-    category: "Studio",
-    title: "Duckzr Studios Expands Development Team",
-    description:
-      "New artists and gameplay engineers have joined the studio this month.",
-    image: "/news/news7.png",
-    author: 'Lucas "Duckzera" Oliveira/',
-    date: "March 21, 2026",
-    game: "Duckzr Studios",
-  },
-
-  {
-    id: 8,
-    category: "Community",
-    title: "Creator Program Applications Open",
-    description:
-      "Streamers and creators can now apply for the official partner program.",
-    image: "/news/news8.png",
-    author: 'Emily "ScaryHunter" Carter/',
-    date: "March 10, 2026",
-    game: "Launcher",
-  },
-
-  {
-    id: 9,
-    category: "Patch Notes",
-    title: "Weapon Recoil Rework Released",
-    description:
-      "Several weapons received balancing updates and recoil improvements.",
-    image: "/news/news9.png",
-    author: 'Lucas "Vex" Almeida/',
-    date: "February 26, 2026",
-    game: "Veyra",
-  },
-
-  {
-    id: 10,
-    category: "Technology",
-    title: "Launcher Download Speeds Increased",
-    description:
-      "New CDN routing system improves stability and download performance.",
-    image: "/news/news10.png",
-    author: 'Nathan "Blitz" Walker/',
-    date: "February 18, 2026",
-    game: "Launcher",
-  },
-
-  {
-    id: 11,
-    category: "Event",
-    title: "Winter Event Starts Tomorrow",
-    description:
-      "Limited-time cosmetics, challenges and rewards arrive this week.",
-    image: "/news/news11.png",
-    author: 'Sophia "Nyx" Silva/',
-    date: "February 5, 2026",
-    game: "Veyra",
-  },
-
-  {
-    id: 12,
-    category: "Studio",
-    title: "Motion Capture Sessions Completed",
-    description:
-      "The new cinematic animations are now entering the polish phase.",
-    image: "/news/news12.png",
-    author: 'Lucas "Duckzera" Oliveira/',
-    date: "January 27, 2026",
-    game: "Duckzr Studios",
-  },
-
-];
+const INITIAL_VISIBLE_NEWS = 12;
 
 export default function NewsSection() {
+  // ============================================================
+  // DATA
+  // ============================================================
 
-  const [authorOpen, setAuthorOpen] =
-    useState(false);
+  const [news, setNews] =
+    useState<NewsArticle[]>([]);
 
-  const [gameOpen, setGameOpen] =
-    useState(false);
+  const [loading, setLoading] =
+    useState(true);
 
-  const [selectedAuthor, setSelectedAuthor] =
-    useState("All Authors");
+  const [error, setError] =
+    useState<string | null>(null);
 
-  const [selectedGame, setSelectedGame] =
-    useState("All Games");
+  // ============================================================
+  // FILTERS
+  // ============================================================
 
-  const [search, setSearch] =
-    useState("");
+  const [authorOpen, setAuthorOpen] = useState(false);
 
-  const authors = useMemo(() => {
-    return [
-      "All Authors",
-      ...new Set(newsData.map(n => n.author)),
-    ];
+  const [gameOpen, setGameOpen] = useState(false);
+
+  const [selectedAuthor, setSelectedAuthor] = useState("All Authors");
+
+  const [selectedGame, setSelectedGame] = useState("All Games");
+
+  const [search, setSearch] = useState("");
+
+  // ============================================================
+  // PAGINATION / VIEW MORE
+  // ============================================================
+
+  const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE_NEWS);
+
+  // ============================================================
+  // LOAD
+  // ============================================================
+
+  useEffect(() => {
+    const controller =
+      new AbortController();
+
+    async function loadNews() {
+      try {
+        setLoading(true);
+
+        setError(null);
+
+        const result =
+          await getNews(
+            controller.signal
+          );
+
+        const publishedNews =
+          [...result].sort(
+            (a, b) =>
+              new Date(
+                b.publishedAt
+              ).getTime() -
+              new Date(
+                a.publishedAt
+              ).getTime()
+          );
+
+        setNews(
+          publishedNews
+        );
+      } catch (error) {
+        if (
+          error instanceof DOMException &&
+          error.name === "AbortError"
+        ) {
+          return;
+        }
+
+        console.error(
+          "Failed to load news:",
+          error
+        );
+
+        setError(
+          "News could not be loaded."
+        );
+      } finally {
+        if (
+          !controller.signal.aborted
+        ) {
+          setLoading(false);
+        }
+      }
+    }
+
+    loadNews();
+
+    return () => {
+      controller.abort();
+    };
   }, []);
 
-  const games = useMemo(() => {
-    return [
-      "All Games",
-      ...new Set(newsData.map(n => n.game)),
-    ];
-  }, []);
+  // ============================================================
+  // AUTHORS
+  // ============================================================
 
-  const filteredNews = newsData.filter(news => {
+  const authors =
+    useMemo(() => {
+      const uniqueAuthors =
+        new Set(
+          news
+            .map(
+              item =>
+                item.author?.trim()
+            )
+            .filter(Boolean)
+        );
 
-    const matchAuthor =
-      selectedAuthor === "All Authors"
-        ? true
-        : news.author === selectedAuthor;
+      return [
+        "All Authors",
+        ...Array.from(
+          uniqueAuthors
+        ),
+      ];
+    }, [news]);
 
-    const matchGame =
-      selectedGame === "All Games"
-        ? true
-        : news.game === selectedGame;
+  // ============================================================
+  // GAMES
+  // ============================================================
 
-    const matchSearch =
-      news.title
-        .toLowerCase()
-        .includes(search.toLowerCase());
+  const games =
+    useMemo(() => {
+      const uniqueGames =
+        new Set(
+          news
+            .map(
+              item =>
+                item.game?.trim()
+            )
+            .filter(Boolean)
+        );
 
-    return (
-      matchAuthor &&
-      matchGame &&
-      matchSearch
+      return [
+        "All Games",
+        ...Array.from(
+          uniqueGames
+        ),
+      ];
+    }, [news]);
+
+  // ============================================================
+  // FILTERED NEWS
+  // ============================================================
+
+  const filteredNews =
+    useMemo(() => {
+      const normalizedSearch =
+        search
+          .trim()
+          .toLowerCase();
+
+      return news.filter(
+        article => {
+          const matchAuthor =
+            selectedAuthor ===
+              "All Authors" ||
+            article.author ===
+              selectedAuthor;
+
+          const matchGame =
+            selectedGame ===
+              "All Games" ||
+            article.game ===
+              selectedGame;
+
+          const matchSearch =
+            normalizedSearch
+              .length === 0 ||
+            article.title
+              .toLowerCase()
+              .includes(
+                normalizedSearch
+              ) ||
+            article.description
+              .toLowerCase()
+              .includes(
+                normalizedSearch
+              ) ||
+            article.category
+              .toLowerCase()
+              .includes(
+                normalizedSearch
+              ) ||
+            article.game
+              .toLowerCase()
+              .includes(
+                normalizedSearch
+              );
+
+          return (
+            matchAuthor &&
+            matchGame &&
+            matchSearch
+          );
+        }
+      );
+    }, [
+      news,
+      search,
+      selectedAuthor,
+      selectedGame,
+    ]);
+
+  // ============================================================
+  // RESET VIEW MORE AFTER FILTER
+  // ============================================================
+
+  useEffect(() => {
+    setVisibleCount(
+      INITIAL_VISIBLE_NEWS
     );
-  });
+  }, [
+    search,
+    selectedAuthor,
+    selectedGame,
+  ]);
+
+  // ============================================================
+  // VISIBLE NEWS
+  // ============================================================
+
+  const visibleNews =
+    filteredNews.slice(
+      0,
+      visibleCount
+    );
+
+  const canLoadMore =
+    visibleCount <
+    filteredNews.length;
+
+  // ============================================================
+  // DATE
+  // ============================================================
+
+  function formatNewsDate(
+    value: string
+  ) {
+    const date =
+      new Date(value);
+
+    if (
+      Number.isNaN(
+        date.getTime()
+      )
+    ) {
+      return "";
+    }
+
+    return new Intl.DateTimeFormat(
+      "en-US",
+      {
+        month: "long",
+        day: "numeric",
+        year: "numeric",
+      }
+    ).format(date);
+  }
+
+  // ============================================================
+  // VIEW MORE
+  // ============================================================
+
+  function handleViewMore() {
+    setVisibleCount(
+      current =>
+        current +
+        INITIAL_VISIBLE_NEWS
+    );
+  }
 
   return (
     <section
@@ -221,7 +313,10 @@ export default function NewsSection() {
       "
     >
 
+      {/* ====================================================== */}
       {/* TOP TITLE */}
+      {/* ====================================================== */}
+
       <div
         className="
           max-w-[1600px]
@@ -284,497 +379,790 @@ export default function NewsSection() {
 
       </div>
 
+      {/* ====================================================== */}
       {/* FILTERS */}
-      <div
-        className="
-          max-w-[1600px]
-          mx-auto
-          px-10
-          mb-14
-          relative
-          left-200
-          flex
-          flex-wrap
-          gap-5
-          items-center
-        "
-      >
+      {/* ====================================================== */}
 
-        {/* SEARCH */}
+      {!loading &&
+       !error &&
+       news.length > 0 && (
+
         <div
           className="
+            max-w-[1600px]
+            mx-auto
+            px-10
+            mb-14
+            relative
+            left-200
             flex
+            flex-wrap
+            gap-5
             items-center
-            gap-3
-            h-[62px]
-            min-w-[320px]
-            px-5
-            border border-black/10
-            bg-white
           "
         >
 
-          <Search
-            size={20}
-            className="text-black/50"
-          />
-
-          <input
-            type="text"
-            placeholder="Search news..."
-            value={search}
-            onChange={(e) =>
-              setSearch(e.target.value)
-            }
-            className="
-              w-full
-              bg-transparent
-              outline-none
-              text-black
-              font-medium
-            "
-          />
-
-        </div>
-
-        {/* AUTHOR FILTER */}
-        <div className="relative">
-
-          <button
-            onClick={() =>
-              setAuthorOpen(!authorOpen)
-            }
-            className="
-              flex
-              items-center
-              justify-between
-              gap-8
-              w-[280px]
-              h-[62px]
-              px-5
-              bg-white
-              border border-black/10
-              text-black
-              font-bold
-              uppercase
-              tracking-wide
-            "
-          >
-
-            <span>
-              {selectedAuthor}
-            </span>
-
-            <ChevronDown
-              size={22}
-              className={`
-                transition-transform
-                ${authorOpen ? "rotate-180" : ""}
-              `}
-            />
-
-          </button>
-
-          {authorOpen && (
-            <div
-              className="
-                absolute
-                top-[60px]
-                left-0
-                w-full
-                bg-white
-                border border-black/10
-                shadow-2xl
-                z-50
-                p-3
-                grid
-                grid-cols-2
-                gap-2
-              "
-            >
-
-              {authors.map(author => (
-
-                <button
-                  key={author}
-                  onClick={() => {
-                    setSelectedAuthor(author);
-                    setAuthorOpen(false);
-                  }}
-                  className="
-                    h-[48px]
-                    px-3
-                    text-left
-                    text-sm
-                    font-semibold
-                    text-black/70
-                    hover:bg-red-500
-                    hover:text-white
-                    transition-all
-                  "
-                >
-                  {author}
-                </button>
-
-              ))}
-
-            </div>
-          )}
-
-        </div>
-
-        {/* GAME FILTER */}
-        <div className="relative">
-
-          <button
-            onClick={() =>
-              setGameOpen(!gameOpen)
-            }
-            className="
-              flex
-              items-center
-              justify-between
-              gap-8
-              w-[240px]
-              h-[62px]
-              px-5
-              bg-white
-              border border-black/10
-              text-black
-              font-bold
-              uppercase
-              tracking-wide
-            "
-          >
-
-            <span>
-              {selectedGame}
-            </span>
-
-            <ChevronDown
-              size={22}
-              className={`
-                transition-transform
-                ${gameOpen ? "rotate-180" : ""}
-              `}
-            />
-
-          </button>
-
-          {gameOpen && (
-            <div
-              className="
-                absolute
-                top-[60px]
-                left-0
-                w-full
-                bg-white
-                border border-black/10
-                shadow-2xl
-                z-50
-                p-3
-                grid
-                grid-cols-2
-                gap-2
-              "
-            >
-
-              {games.map(game => (
-
-                <button
-                  key={game}
-                  onClick={() => {
-                    setSelectedGame(game);
-                    setGameOpen(false);
-                  }}
-                  className="
-                    h-[48px]
-                    px-3
-                    text-left
-                    text-sm
-                    font-semibold
-                    text-black/70
-                    hover:bg-red-500
-                    hover:text-white
-                    transition-all
-                  "
-                >
-                  {game}
-                </button>
-
-              ))}
-
-            </div>
-          )}
-
-        </div>
-
-        {/* TOTAL */}
-        <div
-          className="
-            ml-auto
-            text-black/50
-            font-semibold
-            uppercase
-            tracking-wider
-            text-sm
-          "
-        >
-          {filteredNews.length} Articles
-        </div>
-
-      </div>
-
-      {/* NEWS GRID */}
-<div
-  className="
-    max-w-[1600px]
-    mx-auto
-    px-10
-    relative
-    left-100
-    top-12
-    grid
-    grid-cols-1
-    md:grid-cols-2
-    xl:grid-cols-4
-    gap-10
-  "
->
-
-  {filteredNews.map(news => (
-
-    <article
-      key={news.id}
-      className="
-        group
-        relative
-      "
-    >
-
-      {/* SHADOW */}
-      <div
-        className="
-          absolute
-          top-5
-          left-5
-          w-full
-          h-full
-          bg-[#d5d5d5]
-          transition-all
-          duration-500
-          group-hover:bg-red-600
-          group-hover:top-[-22]
-          group-hover:left-[-22]
-        "
-      />
-
-      {/* CARD */}
-      <div
-        className="
-          relative
-          bg-[#f5f5f5]
-          z-10
-          h-full
-          flex
-          flex-col
-        "
-      >
-
-        {/* CATEGORY */}
-        <div
-          className="
-            absolute
-            top-[-15px]
-            left-0
-            bg-[#5d5d5d]
-            text-white
-            px-4
-            py-2
-            font-black
-            uppercase
-            text-xs
-            tracking-widest
-          "
-        >
-          {news.category}
-        </div>
-
-        {/* IMAGE */}
-        <div className="overflow-hidden">
-
-          <img
-            src={news.image}
-            alt={news.title}
-            className="
-              w-full
-              h-[250px]
-              object-cover
-              transition-transform
-              duration-700
-              group-hover:scale-[1.04]
-            "
-          />
-
-        </div>
-
-        {/* CONTENT */}
-        <div
-          className="
-            p-6
-            flex
-            flex-col
-            flex-1
-          "
-        >
+          {/* SEARCH */}
 
           <div
             className="
               flex
-              flex-wrap
-              gap-2
-              text-xs
-              uppercase
-              tracking-widest
-              font-black
-              mb-4
+              items-center
+              gap-3
+              h-[62px]
+              min-w-[320px]
+              px-5
+              border border-black/10
+              bg-white
             "
           >
 
-            <span className="text-red-600">
-              {news.author}
-            </span>
+            <Search
+              size={20}
+              className="text-black/50"
+            />
 
-            <span className="text-black/50">
-              {news.date}
-            </span>
+            <input
+              type="text"
+              placeholder="Search news..."
+              value={search}
+              onChange={e =>
+                setSearch(
+                  e.target.value
+                )
+              }
+              className="
+                w-full
+                bg-transparent
+                outline-none
+                text-black
+                font-medium
+              "
+            />
 
           </div>
 
+          {/* AUTHOR FILTER */}
+
+          <div className="relative">
+
+            <button
+              type="button"
+              onClick={() => {
+                setAuthorOpen(
+                  value => !value
+                );
+
+                setGameOpen(false);
+              }}
+              className="
+                flex
+                items-center
+                justify-between
+                gap-8
+                w-[280px]
+                h-[62px]
+                px-5
+                bg-white
+                border border-black/10
+                text-black
+                font-bold
+                uppercase
+                tracking-wide
+              "
+            >
+
+              <span>
+                {selectedAuthor}
+              </span>
+
+              <ChevronDown
+                size={22}
+                className={`
+                  transition-transform
+                  ${
+                    authorOpen
+                      ? "rotate-180"
+                      : ""
+                  }
+                `}
+              />
+
+            </button>
+
+            {authorOpen && (
+
+              <div
+                className="
+                  absolute
+                  top-[60px]
+                  left-0
+                  w-full
+                  bg-white
+                  border border-black/10
+                  shadow-2xl
+                  z-50
+                  p-3
+                  grid
+                  grid-cols-2
+                  gap-2
+                "
+              >
+
+                {authors.map(
+                  author => (
+
+                    <button
+                      type="button"
+                      key={author}
+                      onClick={() => {
+                        setSelectedAuthor(
+                          author
+                        );
+
+                        setAuthorOpen(
+                          false
+                        );
+                      }}
+                      className="
+                        h-[48px]
+                        px-3
+                        text-left
+                        text-sm
+                        font-semibold
+                        text-black/70
+                        hover:bg-red-500
+                        hover:text-white
+                        transition-all
+                      "
+                    >
+                      {author}
+                    </button>
+
+                  )
+                )}
+
+              </div>
+            )}
+
+          </div>
+
+          {/* GAME FILTER */}
+
+          <div className="relative">
+
+            <button
+              type="button"
+              onClick={() => {
+                setGameOpen(
+                  value => !value
+                );
+
+                setAuthorOpen(false);
+              }}
+              className="
+                flex
+                items-center
+                justify-between
+                gap-8
+                w-[240px]
+                h-[62px]
+                px-5
+                bg-white
+                border border-black/10
+                text-black
+                font-bold
+                uppercase
+                tracking-wide
+              "
+            >
+
+              <span>
+                {selectedGame}
+              </span>
+
+              <ChevronDown
+                size={22}
+                className={`
+                  transition-transform
+                  ${
+                    gameOpen
+                      ? "rotate-180"
+                      : ""
+                  }
+                `}
+              />
+
+            </button>
+
+            {gameOpen && (
+
+              <div
+                className="
+                  absolute
+                  top-[60px]
+                  left-0
+                  w-full
+                  bg-white
+                  border border-black/10
+                  shadow-2xl
+                  z-50
+                  p-3
+                  grid
+                  grid-cols-2
+                  gap-2
+                "
+              >
+
+                {games.map(
+                  game => (
+
+                    <button
+                      type="button"
+                      key={game}
+                      onClick={() => {
+                        setSelectedGame(
+                          game
+                        );
+
+                        setGameOpen(
+                          false
+                        );
+                      }}
+                      className="
+                        h-[48px]
+                        px-3
+                        text-left
+                        text-sm
+                        font-semibold
+                        text-black/70
+                        hover:bg-red-500
+                        hover:text-white
+                        transition-all
+                      "
+                    >
+                      {game}
+                    </button>
+
+                  )
+                )}
+
+              </div>
+            )}
+
+          </div>
+
+          {/* TOTAL */}
+
+          <div
+            className="
+              ml-auto
+              text-black/50
+              font-semibold
+              uppercase
+              tracking-wider
+              text-sm
+            "
+          >
+            {filteredNews.length}{" "}
+            {filteredNews.length === 1
+              ? "Article"
+              : "Articles"}
+          </div>
+
+        </div>
+
+      )}
+
+      {/* ====================================================== */}
+      {/* LOADING */}
+      {/* ====================================================== */}
+
+      {loading && (
+
+        <div
+          className="
+            max-w-[1600px]
+            mx-auto
+            px-10
+            py-32
+            text-center
+          "
+        >
+
+          <p
+            className="
+              text-black/40
+              uppercase
+              tracking-[4px]
+              text-sm
+              font-black
+            "
+          >
+            Loading News
+          </p>
+
+        </div>
+
+      )}
+
+      {/* ====================================================== */}
+      {/* ERROR */}
+      {/* ====================================================== */}
+
+      {!loading &&
+       error && (
+
+        <div
+          className="
+            max-w-[1600px]
+            mx-auto
+            px-10
+            py-32
+            text-center
+          "
+        >
+
           <h3
             className="
-              text-[30px]
-              leading-[1]
+              text-[32px]
               font-black
               uppercase
               text-black
-              tracking-[-1px]
             "
           >
-            {news.title}
+            News unavailable
           </h3>
 
           <p
             className="
-              mt-5
-              text-black/65
-              leading-relaxed
+              mt-4
+              text-black/50
+              font-medium
             "
           >
-            {news.description}
+            We couldn&apos;t load the
+            latest Duckzr Studios
+            updates.
           </p>
 
-          {/* BUTTON */}
-          <button
+        </div>
+
+      )}
+
+      {/* ====================================================== */}
+      {/* EMPTY DATABASE */}
+      {/* ====================================================== */}
+
+      {!loading &&
+       !error &&
+       news.length === 0 && (
+
+        <div
+          className="
+            max-w-[1600px]
+            mx-auto
+            px-10
+            py-32
+            text-center
+          "
+        >
+
+          <p
             className="
-              mt-auto
-              pt-8
-              flex
-              items-center
-              gap-3
-              uppercase
+              text-red-600
               font-black
-              tracking-widest
-              text-sm
+              text-xs
+              uppercase
+              tracking-[5px]
+            "
+          >
+            Duckzr Studios
+          </p>
+
+          <h3
+            className="
+              mt-5
+              text-[38px]
+              leading-none
+              font-black
+              uppercase
               text-black
-              group-hover:text-red-600
-              transition-colors
+              tracking-[-2px]
+            "
+          >
+            Nothing published yet.
+          </h3>
+
+          <p
+            className="
+              max-w-[560px]
+              mx-auto
+              mt-5
+              text-black/50
+              leading-relaxed
+              font-medium
+            "
+          >
+            Studio announcements,
+            development updates,
+            releases and stories will
+            appear here as soon as
+            they&apos;re published.
+          </p>
+
+        </div>
+
+      )}
+
+      {/* ====================================================== */}
+      {/* NO SEARCH RESULTS */}
+      {/* ====================================================== */}
+
+      {!loading &&
+       !error &&
+       news.length > 0 &&
+       filteredNews.length === 0 && (
+
+        <div
+          className="
+            max-w-[1600px]
+            mx-auto
+            px-10
+            py-28
+            text-center
+          "
+        >
+
+          <h3
+            className="
+              text-[30px]
+              font-black
+              uppercase
+              text-black
+            "
+          >
+            No results found
+          </h3>
+
+          <p
+            className="
+              mt-4
+              text-black/50
+            "
+          >
+            Try another search,
+            author or game.
+          </p>
+
+        </div>
+
+      )}
+
+      {/* ====================================================== */}
+      {/* NEWS GRID */}
+      {/* ====================================================== */}
+
+      {!loading &&
+       !error &&
+       visibleNews.length > 0 && (
+
+        <div
+          className="
+            max-w-[1600px]
+            mx-auto
+            px-10
+            relative
+            left-100
+            top-12
+            grid
+            grid-cols-1
+            md:grid-cols-2
+            xl:grid-cols-4
+            gap-10
+          "
+        >
+
+          {visibleNews.map(
+            article => (
+
+              <article
+                key={article.id}
+                className="
+                  group
+                  relative
+                "
+              >
+
+                {/* SHADOW */}
+
+                <div
+                  className="
+                    absolute
+                    top-5
+                    left-5
+                    w-full
+                    h-full
+                    bg-[#d5d5d5]
+                    transition-all
+                    duration-500
+                    group-hover:bg-red-600
+                    group-hover:top-[-22]
+                    group-hover:left-[-22]
+                  "
+                />
+
+                {/* CARD */}
+
+                <div
+                  className="
+                    relative
+                    bg-[#f5f5f5]
+                    z-10
+                    h-full
+                    flex
+                    flex-col
+                  "
+                >
+
+                  {/* CATEGORY */}
+
+                  <div
+                    className="
+                      absolute
+                      top-[-15px]
+                      left-0
+                      bg-[#5d5d5d]
+                      text-white
+                      px-4
+                      py-2
+                      font-black
+                      uppercase
+                      text-xs
+                      tracking-widest
+                      z-20
+                    "
+                  >
+                    {article.category}
+                  </div>
+
+                  {/* IMAGE */}
+
+                  <div className="overflow-hidden">
+
+                    {article.imageUrl ? (
+
+                      <img
+                        src={
+                          article.imageUrl
+                        }
+                        alt={
+                          article.title
+                        }
+                        className="
+                          w-full
+                          h-[250px]
+                          object-cover
+                          transition-transform
+                          duration-700
+                          group-hover:scale-[1.04]
+                        "
+                      />
+
+                    ) : (
+
+                      <div
+                        className="
+                          w-full
+                          h-[250px]
+                          bg-[#dedede]
+                        "
+                      />
+
+                    )}
+
+                  </div>
+
+                  {/* CONTENT */}
+
+                  <div
+                    className="
+                      p-6
+                      flex
+                      flex-col
+                      flex-1
+                    "
+                  >
+
+                    <div
+                      className="
+                        flex
+                        flex-wrap
+                        gap-2
+                        text-xs
+                        uppercase
+                        tracking-widest
+                        font-black
+                        mb-4
+                      "
+                    >
+
+                      <span className="text-red-600">
+                        {article.author}
+                      </span>
+
+                      <span className="text-black/50">
+                        {formatNewsDate(
+                          article.publishedAt
+                        )}
+                      </span>
+
+                    </div>
+
+                    <h3
+                      className="
+                        text-[30px]
+                        leading-[1]
+                        font-black
+                        uppercase
+                        text-black
+                        tracking-[-1px]
+                      "
+                    >
+                      {article.title}
+                    </h3>
+
+                    <p
+                      className="
+                        mt-5
+                        text-black/65
+                        leading-relaxed
+                      "
+                    >
+                      {
+                        article.description
+                      }
+                    </p>
+
+                    {/* BUTTON */}
+
+                    <Link
+                      href={`/news/${article.slug}`}
+                      className="
+                        mt-auto
+                        pt-8
+                        flex
+                        items-center
+                        gap-3
+                        uppercase
+                        font-black
+                        tracking-widest
+                        text-sm
+                        text-black
+                        group-hover:text-red-600
+                        transition-colors
+                      "
+                    >
+
+                      Read More
+
+                      <ArrowRight
+                        size={18}
+                        className="
+                          transition-transform
+                          group-hover:translate-x-1
+                        "
+                      />
+
+                    </Link>
+
+                  </div>
+
+                </div>
+
+              </article>
+
+            )
+          )}
+
+        </div>
+
+      )}
+
+      {/* ====================================================== */}
+      {/* VIEW MORE */}
+      {/* ====================================================== */}
+
+      {!loading &&
+       !error &&
+       canLoadMore && (
+
+        <div
+          className="
+            max-w-[1600px]
+            mx-auto
+            relative
+            text-center
+            button-center
+            left-110
+            top-25
+            px-10
+            mt-20
+            flex
+            justify-center
+          "
+        >
+
+          <button
+            type="button"
+            onClick={
+              handleViewMore
+            }
+            className="
+              group
+              relative
+              overflow-hidden
+              h-[72px]
+              w-[300px]
+              px-12
+              border
+              border-black
+              text-black
+              font-black
+              uppercase
+              tracking-[3px]
             "
           >
 
-            Read More
-
-            <ArrowRight
-              size={18}
+            <div
               className="
+                absolute
+                inset-0
+                bg-red-600
+                translate-x-[-100%]
                 transition-transform
-                group-hover:translate-x-1
+                duration-800
+                group-hover:translate-x-0
               "
             />
+
+            <span
+              className="
+                relative
+                z-10
+                transition-colors
+                duration-800
+                group-hover:text-white
+              "
+            >
+              View More News
+            </span>
 
           </button>
 
         </div>
 
-      </div>
-
-    </article>
-
-  ))}
-
-</div>
-
-      {/* VIEW MORE */}
-      <div
-        className="
-          max-w-[1600px]
-          mx-auto
-          relative
-          text-center
-          button-center
-          left-110
-          top-25
-          px-10
-          mt-20
-          flex
-          justify-center
-        "
-      >
-
-        <button
-          className="
-            group
-            relative
-            overflow-hidden
-            h-[72px]
-            w-[300px]
-            px-12
-            border
-            border-black
-            text-black
-            font-black
-            uppercase
-            tracking-[3px]
-          "
-        >
-
-          <div
-            className="
-              absolute
-              inset-0
-              bg-red-600
-              translate-x-[-100%]
-              transition-transform
-              duration-800
-              group-hover:translate-x-0
-            "
-          />
-
-          <span
-            className="
-              relative
-              z-10
-              transition-colors
-              duration-800
-              group-hover:text-white
-            "
-          >
-            View More News
-          </span>
-
-        </button>
-
-      </div>
+      )}
 
     </section>
   );
