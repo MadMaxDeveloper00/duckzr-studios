@@ -8,7 +8,8 @@ import {
   ReactNode,
 } from "react";
 
-type User = {
+type User = 
+{
   username: string;
   email: string;
   tag: string;
@@ -30,7 +31,8 @@ type User = {
   phoneVerified?: boolean;
 };
 
-type AuthContextType = {
+type AuthContextType = 
+{
   user: User | null;
 
   token: string | null;
@@ -63,29 +65,54 @@ export function AuthProvider({
   const [token, setToken] =
     useState<string | null>(null);
 
-  useEffect(() => {
+  useEffect(() => 
+  {
+    const savedUser = localStorage.getItem("duckzr_user");
 
-    const savedUser =
-      localStorage.getItem("duckzr_user");
+    const savedToken = localStorage.getItem("duckzr_token");
 
-    const savedToken =
-      localStorage.getItem("duckzr_token");
-
-    if (savedUser) {
-      try {
-            setUser(JSON.parse(savedUser));
-          } catch {
-            localStorage.removeItem("duckzr_user");
-          }
+    if (!savedToken) 
+    {
+      return;
     }
 
-    if (savedToken) {
+    try
+    {
+      const payload = JSON.parse(atob(savedToken.split(".")[1].replace(/-/g, "+").replace(/-/g, "/")));
+
+      const expired = payload.exp && payload.exp * 1000 < Date.now();
+
+      if (expired)
+      {
+        localStorage.removeItem("duckzr_user");
+
+        localStorage.removeItem("duckzr_token");
+
+        setUser(null);
+        setToken(null);
+
+        return; 
+      }
+
       setToken(savedToken);
-    }
 
+      if (savedUser)
+      {
+        setUser(JSON.parse(savedUser));
+      }
+    }
+    catch
+    {
+      localStorage.removeItem("duckzr_user");
+      localStorage.removeItem("duckzr_token");
+
+      setUser(null);
+      setToken(null);
+    }
   }, []);
 
-  function logout() {
+  function logout() 
+  {
 
     localStorage.removeItem("duckzr_user");
 

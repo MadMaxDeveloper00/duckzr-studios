@@ -8,6 +8,7 @@ import {
 
 import {
   Archive,
+  Copy,
   Edit3,
   Eye,
   FilePlus2,

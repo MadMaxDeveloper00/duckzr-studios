@@ -7,7 +7,8 @@ import { useState } from "react";
 import { login } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
 
-export const metadata = {
+export const metadata = 
+{
   title: "Sign In - DuckzrStudios",
 };
 
@@ -17,46 +18,46 @@ export default function LoginPage() {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
     const { navigate } = useRouteTransition();
-    const { setUser } = useAuth();
+    const { setUser, setToken, } = useAuth();
 
     async function handleLogin(e: React.FormEvent) {
 
   e.preventDefault();
 
-  try {
-
+  try 
+  {
     setLoading(true);
 
     setError("");
 
     const user = await login(username, password);
 
-    console.log(user);
+    if (!user.token)
+    {
+      throw new Error("The API did not return an authentication token.");
+    }
+
+    localStorage.removeItem("duckzr_user");
+    localStorage.removeItem("duckzr_token");
 
     /* SALVA USER */
-    localStorage.setItem(
-      "duckzr_user",
-      JSON.stringify(user)
-    );
+    localStorage.setItem("duckzr_user",JSON.stringify(user));
 
-    localStorage.setItem(
-      "duckzr_token",
-      user.token
-    );
+    localStorage.setItem("duckzr_token",user.token);
 
     setUser(user);
+    setToken(user.token);
 
-    /* REDIRECT */
     navigate("/");
 
-  } catch (err: any) {
-
+  } 
+  catch (err: any) 
+  {
     setError(err.message);
-
-  } finally {
-
+  } 
+  finally 
+  {
     setLoading(false);
-
   }
 }
   return (
