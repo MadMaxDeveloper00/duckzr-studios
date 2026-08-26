@@ -737,7 +737,7 @@ export default function NewsSection() {
           <p
             className="
               mt-4
-              text-black/50
+              text-black
               font-medium
             "
           >
