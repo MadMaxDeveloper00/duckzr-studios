@@ -8,14 +8,18 @@ import {
 
 import {
   Archive,
-  Copy,
+  CircleX,
   Edit3,
   Eye,
   FilePlus2,
+  ImageIcon,
+  Loader2,
   Newspaper,
   RefreshCw,
   Send,
   Trash2,
+  Upload,
+  Video,
   X,
 } from "lucide-react";
 
@@ -29,6 +33,12 @@ import {
   updateNews,
 } from "@/src/services/adminNewsService";
 
+import {
+  uploadNewsImage,
+  uploadNewsLogo,
+  uploadNewsVideo,
+} from "@/src/services/adminMediaService";
+
 import type {
   AdminNewsArticle,
   CreateNewsRequest,
@@ -38,46 +48,23 @@ import type {
 // FORM
 // ============================================================
 
-const EMPTY_FORM:
-  CreateNewsRequest = {
-    title: "",
-
-    description: "",
-
-    contentPreview: "",
-
-    content: "",
-
-    category:
-      "Studio",
-
-    game:
-      "Duckzr Studios",
-
-    tag:
-      "DUCKZR STUDIOS",
-
-    type:
-      "article",
-
-    imageUrl: "",
-
-    videoUrl: "",
-
-    videoDurationSeconds:
-      null,
-
-    logoUrl: "",
-
-    author:
-      "Duckzr Studios",
-
-    source:
-      "Duckzr Studios",
-
-    featured:
-      false,
-  };
+const EMPTY_FORM: CreateNewsRequest = {
+  title: "",
+  description: "",
+  contentPreview: "",
+  content: "",
+  category: "Studio",
+  game: "Duckzr Studios",
+  tag: "DUCKZR STUDIOS",
+  type: "article",
+  imageUrl: "",
+  videoUrl: "",
+  videoDurationSeconds: null,
+  logoUrl: "",
+  author: "Duckzr Studios",
+  source: "Duckzr Studios",
+  featured: false,
+};
 
 // ============================================================
 // PAGE
@@ -85,9 +72,7 @@ const EMPTY_FORM:
 
 export default function AdminNewsPage() {
   const [articles, setArticles] =
-    useState<AdminNewsArticle[]>(
-      []
-    );
+    useState<AdminNewsArticle[]>([]);
 
   const [loading, setLoading] =
     useState(true);
@@ -95,21 +80,34 @@ export default function AdminNewsPage() {
   const [saving, setSaving] =
     useState(false);
 
+  const [uploadingImage, setUploadingImage] =
+    useState(false);
+
+  const [uploadingLogo, setUploadingLogo] =
+    useState(false);
+
+  const [uploadingVideo, setUploadingVideo] =
+    useState(false);
+
   const [error, setError] =
+    useState("");
+
+  const [success, setSuccess] =
+    useState("");
+
+  const [mediaMessage, setMediaMessage] =
     useState("");
 
   const [editorOpen, setEditorOpen] =
     useState(false);
 
   const [editingId, setEditingId] =
-    useState<number | null>(
-      null
-    );
+    useState<number | null>(null);
 
   const [form, setForm] =
-    useState<CreateNewsRequest>(
-      EMPTY_FORM
-    );
+    useState<CreateNewsRequest>({
+      ...EMPTY_FORM,
+    });
 
   const [filter, setFilter] =
     useState<
@@ -123,24 +121,19 @@ export default function AdminNewsPage() {
   // TOKEN
   // ============================================================
 
-  function getToken() 
-  {
-    if (typeof window ===
+  function getToken() {
+    if (
+      typeof window ===
       "undefined"
-    ) 
-    {
+    ) {
       return "";
     }
 
-    const token = localStorage.getItem("duckzr_token");
-
-    console.log("[ADMIN TOKEN]",token
-        ? `FOUND (${token.length} chars)`
-        : "NOT FOUND");
-
-    return token ?? "";
-
-    return (localStorage.getItem("duckzr_token") ?? "");
+    return (
+      localStorage.getItem(
+        "duckzr_token"
+      ) ?? ""
+    );
   }
 
   // ============================================================
@@ -175,17 +168,19 @@ export default function AdminNewsPage() {
         result
       );
     }
-    catch (error) 
-    {
-      console.error("ADMIN NEWS LOAD ERROR:",error);
+    catch (error) {
+      console.error(
+        "ADMIN NEWS LOAD ERROR:",
+        error
+      );
 
-      setError(error instanceof Error
+      setError(
+        error instanceof Error
           ? error.message
           : "Unable to load the administrative news feed."
       );
     }
-    finally 
-    {
+    finally {
       setLoading(false);
     }
   }
@@ -239,14 +234,19 @@ export default function AdminNewsPage() {
       ...EMPTY_FORM,
     });
 
+    setError("");
+
+    setSuccess("");
+
+    setMediaMessage("");
+
     setEditorOpen(
       true
     );
   }
 
   function openEdit(
-    article:
-      AdminNewsArticle
+    article: AdminNewsArticle
   ) {
     setEditingId(
       article.id
@@ -305,13 +305,24 @@ export default function AdminNewsPage() {
         article.featured,
     });
 
+    setError("");
+
+    setSuccess("");
+
+    setMediaMessage("");
+
     setEditorOpen(
       true
     );
   }
 
   function closeEditor() {
-    if (saving) {
+    if (
+      saving ||
+      uploadingImage ||
+      uploadingLogo ||
+      uploadingVideo
+    ) {
       return;
     }
 
@@ -322,6 +333,8 @@ export default function AdminNewsPage() {
     setEditingId(
       null
     );
+
+    setMediaMessage("");
   }
 
   // ============================================================
@@ -329,20 +342,261 @@ export default function AdminNewsPage() {
   // ============================================================
 
   function setField<
-    K extends keyof
-      CreateNewsRequest
+    K extends keyof CreateNewsRequest
   >(
     key: K,
-    value:
-      CreateNewsRequest[K]
+    value: CreateNewsRequest[K]
   ) {
     setForm(
       current => ({
         ...current,
-        [key]:
-          value,
+        [key]: value,
       })
     );
+  }
+
+  // ============================================================
+  // IMAGE UPLOAD
+  // ============================================================
+
+  async function handleImageUpload(
+    file: File
+  ) {
+    const token =
+      getToken();
+
+    if (!token) {
+      setError(
+        "You must be signed in."
+      );
+
+      return;
+    }
+
+    if (
+      !file.type.startsWith(
+        "image/"
+      )
+    ) {
+      setError(
+        "Please select a valid image file."
+      );
+
+      return;
+    }
+
+    try {
+      setUploadingImage(
+        true
+      );
+
+      setError("");
+
+      setSuccess("");
+
+      setMediaMessage(
+        "Uploading cover image..."
+      );
+
+      const result =
+        await uploadNewsImage(
+          file,
+          token
+        );
+
+      setField(
+        "imageUrl",
+        result.url
+      );
+
+      setMediaMessage(
+        "Cover image uploaded successfully."
+      );
+    }
+    catch (error) {
+      console.error(
+        "IMAGE UPLOAD ERROR:",
+        error
+      );
+
+      setMediaMessage("");
+
+      setError(
+        error instanceof Error
+          ? error.message
+          : "Unable to upload image."
+      );
+    }
+    finally {
+      setUploadingImage(
+        false
+      );
+    }
+  }
+
+  // ============================================================
+  // LOGO UPLOAD
+  // ============================================================
+
+  async function handleLogoUpload(
+    file: File
+  ) {
+    const token =
+      getToken();
+
+    if (!token) {
+      setError(
+        "You must be signed in."
+      );
+
+      return;
+    }
+
+    if (
+      !file.type.startsWith(
+        "image/"
+      )
+    ) {
+      setError(
+        "Please select a valid logo image."
+      );
+
+      return;
+    }
+
+    try {
+      setUploadingLogo(
+        true
+      );
+
+      setError("");
+
+      setSuccess("");
+
+      setMediaMessage(
+        "Uploading logo..."
+      );
+
+      const result =
+        await uploadNewsLogo(
+          file,
+          token
+        );
+
+      setField(
+        "logoUrl",
+        result.url
+      );
+
+      setMediaMessage(
+        "Logo uploaded successfully."
+      );
+    }
+    catch (error) {
+      console.error(
+        "LOGO UPLOAD ERROR:",
+        error
+      );
+
+      setMediaMessage("");
+
+      setError(
+        error instanceof Error
+          ? error.message
+          : "Unable to upload logo."
+      );
+    }
+    finally {
+      setUploadingLogo(
+        false
+      );
+    }
+  }
+
+  // ============================================================
+  // VIDEO UPLOAD
+  // ============================================================
+
+  async function handleVideoUpload(
+    file: File
+  ) {
+    const token =
+      getToken();
+
+    if (!token) {
+      setError(
+        "You must be signed in."
+      );
+
+      return;
+    }
+
+    if (
+      !file.type.startsWith(
+        "video/"
+      )
+    ) {
+      setError(
+        "Please select a valid video file."
+      );
+
+      return;
+    }
+
+    try {
+      setUploadingVideo(
+        true
+      );
+
+      setError("");
+
+      setSuccess("");
+
+      setMediaMessage(
+        "Uploading video..."
+      );
+
+      const result =
+        await uploadNewsVideo(
+          file,
+          token
+        );
+
+      setField(
+        "videoUrl",
+        result.url
+      );
+
+      setField(
+        "videoDurationSeconds",
+        Math.round(
+          result.duration
+        )
+      );
+
+      setMediaMessage(
+        "Video uploaded successfully."
+      );
+    }
+    catch (error) {
+      console.error(
+        "VIDEO UPLOAD ERROR:",
+        error
+      );
+
+      setMediaMessage("");
+
+      setError(
+        error instanceof Error
+          ? error.message
+          : "Unable to upload video."
+      );
+    }
+    finally {
+      setUploadingVideo(
+        false
+      );
+    }
   }
 
   // ============================================================
@@ -354,6 +608,10 @@ export default function AdminNewsPage() {
       getToken();
 
     if (!token) {
+      setError(
+        "You must be signed in."
+      );
+
       return;
     }
 
@@ -367,10 +625,34 @@ export default function AdminNewsPage() {
       return;
     }
 
+    if (
+      !form.description.trim()
+    ) {
+      setError(
+        "Description is required."
+      );
+
+      return;
+    }
+
+    if (
+      !form.content.trim()
+    ) {
+      setError(
+        "Full article content is required."
+      );
+
+      return;
+    }
+
     try {
-      setSaving(true);
+      setSaving(
+        true
+      );
 
       setError("");
+
+      setSuccess("");
 
       if (
         editingId ===
@@ -380,12 +662,20 @@ export default function AdminNewsPage() {
           form,
           token
         );
+
+        setSuccess(
+          "Draft created successfully."
+        );
       }
       else {
         await updateNews(
           editingId,
           form,
           token
+        );
+
+        setSuccess(
+          "Article updated successfully."
         );
       }
 
@@ -397,22 +687,28 @@ export default function AdminNewsPage() {
         null
       );
 
+      setMediaMessage("");
+
       await loadArticles();
     }
-    catch (error) 
-    {
-      console.error("ADMIN NEWS SAVE ERROR:",error);
+    catch (error) {
+      console.error(
+        "ADMIN NEWS SAVE ERROR:",
+        error
+      );
 
-      setError(error instanceof Error
+      setError(
+        error instanceof Error
           ? error.message
           : editingId === null
             ? "Unable to create article."
             : "Unable to update article."
       );
     }
-    finally 
-    {
-      setSaving(false);
+    finally {
+      setSaving(
+        false
+      );
     }
   }
 
@@ -421,37 +717,52 @@ export default function AdminNewsPage() {
   // ============================================================
 
   async function execute(
-    callback:
-      (
-        id: number,
-        token: string
-      ) =>
-        Promise<unknown>,
+    callback: (
+      id: number,
+      token: string
+    ) => Promise<unknown>,
 
-    id: number
+    id: number,
+
+    successMessage:
+      string
   ) {
     const token =
       getToken();
 
     if (!token) {
+      setError(
+        "You must be signed in."
+      );
+
       return;
     }
 
     try {
       setError("");
 
+      setSuccess("");
+
       await callback(
         id,
         token
       );
 
+      setSuccess(
+        successMessage
+      );
+
       await loadArticles();
     }
     catch (error) {
-      console.error(error);
+      console.error(
+        error
+      );
 
       setError(
-        "Unable to complete this operation."
+        error instanceof Error
+          ? error.message
+          : "Unable to complete this operation."
       );
     }
   }
@@ -461,8 +772,7 @@ export default function AdminNewsPage() {
   // ============================================================
 
   async function handleDelete(
-    article:
-      AdminNewsArticle
+    article: AdminNewsArticle
   ) {
     const confirmed =
       window.confirm(
@@ -475,7 +785,8 @@ export default function AdminNewsPage() {
 
     await execute(
       deleteNews,
-      article.id
+      article.id,
+      "Article deleted successfully."
     );
   }
 
@@ -498,6 +809,21 @@ export default function AdminNewsPage() {
     }
   }
 
+  function statusClasses(
+    status: number
+  ) {
+    switch (status) {
+      case 1:
+        return "bg-green-100 text-green-800 border-green-200";
+
+      case 2:
+        return "bg-neutral-200 text-neutral-700 border-neutral-300";
+
+      default:
+        return "bg-yellow-100 text-yellow-800 border-yellow-200";
+    }
+  }
+
   // ============================================================
   // UI
   // ============================================================
@@ -506,8 +832,8 @@ export default function AdminNewsPage() {
     <main
       className="
         min-h-screen
-        bg-[#eeeeee]
-        text-[#181818]
+        bg-[#e9e9e9]
+        text-black
         px-10
         py-20
       "
@@ -528,7 +854,7 @@ export default function AdminNewsPage() {
             justify-between
             gap-10
             border-b
-            border-black/10
+            border-black/15
             pb-10
           "
         >
@@ -553,6 +879,7 @@ export default function AdminNewsPage() {
                 font-black
                 uppercase
                 tracking-[-4px]
+                text-black
               "
             >
               News Administration
@@ -562,7 +889,7 @@ export default function AdminNewsPage() {
               className="
                 mt-5
                 max-w-[700px]
-                text-black/50
+                text-black/65
               "
             >
               Create, edit,
@@ -586,7 +913,9 @@ export default function AdminNewsPage() {
                 h-[54px]
                 px-5
                 border
-                border-black/20
+                border-black/25
+                bg-white
+                text-black
                 flex
                 items-center
                 gap-3
@@ -644,11 +973,30 @@ export default function AdminNewsPage() {
               p-5
               border-l-4
               border-red-600
-              bg-white
+              bg-red-50
+              text-red-900
               font-bold
             "
           >
             {error}
+          </div>
+        )}
+
+        {/* SUCCESS */}
+
+        {success && (
+          <div
+            className="
+              mt-8
+              p-5
+              border-l-4
+              border-green-600
+              bg-green-50
+              text-green-900
+              font-bold
+            "
+          >
+            {success}
           </div>
         )}
 
@@ -691,7 +1039,7 @@ export default function AdminNewsPage() {
                     filter ===
                     value
                       ? "bg-black text-white border-black"
-                      : "border-black/15 hover:bg-white"
+                      : "bg-white text-black border-black/20 hover:border-red-600"
                   }
                 `}
               >
@@ -711,7 +1059,7 @@ export default function AdminNewsPage() {
               uppercase
               font-black
               tracking-[4px]
-              text-black/40
+              text-black/50
             "
           >
             Loading Articles
@@ -728,7 +1076,7 @@ export default function AdminNewsPage() {
               size={45}
               className="
                 mx-auto
-                text-black/20
+                text-black/25
               "
             />
 
@@ -738,6 +1086,7 @@ export default function AdminNewsPage() {
                 text-3xl
                 font-black
                 uppercase
+                text-black
               "
             >
               No articles
@@ -746,7 +1095,7 @@ export default function AdminNewsPage() {
             <p
               className="
                 mt-3
-                text-black/50
+                text-black/60
               "
             >
               Create your first
@@ -770,25 +1119,29 @@ export default function AdminNewsPage() {
                   className="
                     bg-white
                     border
-                    border-black/10
+                    border-black/15
                     p-6
                     flex
                     gap-6
                     items-center
+                    shadow-sm
                   "
                 >
+
                   {/* IMAGE */}
 
                   <div
                     className="
                       w-[150px]
                       h-[95px]
-                      bg-[#dedede]
+                      bg-[#d7d7d7]
                       shrink-0
                       overflow-hidden
+                      border
+                      border-black/10
                     "
                   >
-                    {article.imageUrl && (
+                    {article.imageUrl ? (
                       <img
                         src={
                           article.imageUrl
@@ -802,6 +1155,21 @@ export default function AdminNewsPage() {
                           object-cover
                         "
                       />
+                    ) : (
+                      <div
+                        className="
+                          w-full
+                          h-full
+                          flex
+                          items-center
+                          justify-center
+                          text-black/30
+                        "
+                      >
+                        <ImageIcon
+                          size={26}
+                        />
+                      </div>
                     )}
                   </div>
 
@@ -819,6 +1187,7 @@ export default function AdminNewsPage() {
                         items-center
                         gap-3
                         mb-2
+                        flex-wrap
                       "
                     >
                       <span
@@ -836,12 +1205,18 @@ export default function AdminNewsPage() {
                       </span>
 
                       <span
-                        className="
-                          text-black/40
+                        className={`
+                          px-2
+                          py-1
+                          border
+                          text-[10px]
                           uppercase
-                          font-bold
-                          text-xs
-                        "
+                          font-black
+                          tracking-wider
+                          ${statusClasses(
+                            article.status
+                          )}
+                        `}
                       >
                         {statusName(
                           article.status
@@ -871,6 +1246,7 @@ export default function AdminNewsPage() {
                         font-black
                         uppercase
                         truncate
+                        text-black
                       "
                     >
                       {
@@ -882,7 +1258,7 @@ export default function AdminNewsPage() {
                       className="
                         mt-2
                         text-sm
-                        text-black/50
+                        text-black/60
                         line-clamp-1
                       "
                     >
@@ -911,13 +1287,17 @@ export default function AdminNewsPage() {
                           w-[42px]
                           h-[42px]
                           border
-                          border-black/15
+                          border-black/20
+                          bg-white
+                          text-black
                           flex
                           items-center
                           justify-center
                           hover:bg-black
                           hover:text-white
+                          transition-colors
                         "
+                        title="View article"
                       >
                         <Eye
                           size={17}
@@ -935,13 +1315,17 @@ export default function AdminNewsPage() {
                         w-[42px]
                         h-[42px]
                         border
-                        border-black/15
+                        border-black/20
+                        bg-white
+                        text-black
                         flex
                         items-center
                         justify-center
                         hover:bg-black
                         hover:text-white
+                        transition-colors
                       "
+                      title="Edit"
                     >
                       <Edit3
                         size={17}
@@ -954,7 +1338,8 @@ export default function AdminNewsPage() {
                         onClick={() =>
                           execute(
                             publishNews,
-                            article.id
+                            article.id,
+                            "Article published successfully."
                           )
                         }
                         title="Publish"
@@ -962,12 +1347,15 @@ export default function AdminNewsPage() {
                           w-[42px]
                           h-[42px]
                           border
-                          border-black/15
+                          border-red-600/30
+                          bg-white
+                          text-red-600
                           flex
                           items-center
                           justify-center
                           hover:bg-red-600
                           hover:text-white
+                          transition-colors
                         "
                       >
                         <Send
@@ -982,7 +1370,8 @@ export default function AdminNewsPage() {
                         onClick={() =>
                           execute(
                             unpublishNews,
-                            article.id
+                            article.id,
+                            "Article moved back to draft."
                           )
                         }
                         title="Unpublish"
@@ -990,12 +1379,15 @@ export default function AdminNewsPage() {
                           px-4
                           h-[42px]
                           border
-                          border-black/15
+                          border-black/20
+                          bg-white
+                          text-black
                           uppercase
                           text-[10px]
                           font-black
                           hover:bg-black
                           hover:text-white
+                          transition-colors
                         "
                       >
                         Unpublish
@@ -1008,7 +1400,8 @@ export default function AdminNewsPage() {
                         onClick={() =>
                           execute(
                             archiveNews,
-                            article.id
+                            article.id,
+                            "Article archived successfully."
                           )
                         }
                         title="Archive"
@@ -1016,12 +1409,15 @@ export default function AdminNewsPage() {
                           w-[42px]
                           h-[42px]
                           border
-                          border-black/15
+                          border-black/20
+                          bg-white
+                          text-black
                           flex
                           items-center
                           justify-center
                           hover:bg-black
                           hover:text-white
+                          transition-colors
                         "
                       >
                         <Archive
@@ -1042,12 +1438,14 @@ export default function AdminNewsPage() {
                         h-[42px]
                         border
                         border-red-600/30
+                        bg-white
                         text-red-600
                         flex
                         items-center
                         justify-center
                         hover:bg-red-600
                         hover:text-white
+                        transition-colors
                       "
                     >
                       <Trash2
@@ -1082,21 +1480,25 @@ export default function AdminNewsPage() {
             className="
               max-w-[1050px]
               mx-auto
-              bg-[#f4f4f4]
+              bg-[#ececec]
+              text-black
               border
-              border-black/15
+              border-black/20
+              shadow-2xl
             "
           >
-            {/* EDITOR HEADER */}
+
+            {/* HEADER */}
 
             <div
               className="
                 p-7
                 border-b
-                border-black/10
+                border-black/15
                 flex
                 justify-between
                 items-center
+                bg-white
               "
             >
               <div>
@@ -1118,6 +1520,7 @@ export default function AdminNewsPage() {
                     uppercase
                     font-black
                     mt-1
+                    text-black
                   "
                 >
                   {editingId ===
@@ -1137,8 +1540,13 @@ export default function AdminNewsPage() {
                   flex
                   items-center
                   justify-center
+                  text-black
+                  border
+                  border-black/15
+                  bg-white
                   hover:bg-black
                   hover:text-white
+                  transition-colors
                 "
               >
                 <X
@@ -1269,47 +1677,189 @@ export default function AdminNewsPage() {
                 }
               />
 
-              <Field
-                label="Image URL"
-                value={
+              {/* MEDIA SECTION */}
+
+              <div
+                className="
+                  col-span-2
+                  pt-4
+                  border-t
+                  border-black/15
+                "
+              >
+                <p
+                  className="
+                    text-sm
+                    font-black
+                    uppercase
+                    tracking-[2px]
+                    text-black
+                  "
+                >
+                  Media
+                </p>
+
+                <p
+                  className="
+                    mt-2
+                    text-sm
+                    text-black/60
+                  "
+                >
+                  Upload the cover image,
+                  game or brand logo and
+                  optional video.
+                </p>
+              </div>
+
+              <MediaUploadCard
+                title="Cover Image"
+                description="Main image used on news cards, homepage and launcher."
+                icon={
+                  <ImageIcon
+                    size={20}
+                  />
+                }
+                accept="image/*"
+                uploading={
+                  uploadingImage
+                }
+                previewUrl={
                   form.imageUrl ??
                   ""
                 }
-                onChange={value =>
+                type="image"
+                onUpload={
+                  handleImageUpload
+                }
+                onRemove={() =>
                   setField(
                     "imageUrl",
-                    value
+                    ""
                   )
                 }
               />
 
-              <Field
-                label="Video URL"
-                value={
-                  form.videoUrl ??
-                  ""
+              <MediaUploadCard
+                title="Game / Brand Logo"
+                description="Logo associated with the game, launcher or Duckzr Studios."
+                icon={
+                  <ImageIcon
+                    size={20}
+                  />
                 }
-                onChange={value =>
-                  setField(
-                    "videoUrl",
-                    value
-                  )
+                accept="image/*"
+                uploading={
+                  uploadingLogo
                 }
-              />
-
-              <Field
-                label="Logo URL"
-                value={
+                previewUrl={
                   form.logoUrl ??
                   ""
                 }
-                onChange={value =>
+                type="image"
+                onUpload={
+                  handleLogoUpload
+                }
+                onRemove={() =>
                   setField(
                     "logoUrl",
-                    value
+                    ""
                   )
                 }
               />
+
+              <div className="col-span-2">
+                <MediaUploadCard
+                  title="Video"
+                  description="Optional trailer, dev update or video associated with the article."
+                  icon={
+                    <Video
+                      size={20}
+                    />
+                  }
+                  accept="video/*"
+                  uploading={
+                    uploadingVideo
+                  }
+                  previewUrl={
+                    form.videoUrl ??
+                    ""
+                  }
+                  type="video"
+                  onUpload={
+                    handleVideoUpload
+                  }
+                  onRemove={() => {
+                    setField(
+                      "videoUrl",
+                      ""
+                    );
+
+                    setField(
+                      "videoDurationSeconds",
+                      null
+                    );
+                  }}
+                />
+
+                {form.videoDurationSeconds != null && (
+                  <p
+                    className="
+                      mt-3
+                      text-xs
+                      font-bold
+                      text-black/60
+                    "
+                  >
+                    Video duration:{" "}
+                    {
+                      form.videoDurationSeconds
+                    }{" "}
+                    seconds
+                  </p>
+                )}
+              </div>
+
+              {mediaMessage && (
+                <div
+                  className="
+                    col-span-2
+                    border-l-4
+                    border-green-600
+                    bg-green-50
+                    px-4
+                    py-3
+                    text-sm
+                    font-bold
+                    text-green-900
+                  "
+                >
+                  {mediaMessage}
+                </div>
+              )}
+
+              {/* AUTHOR */}
+
+              <div
+                className="
+                  col-span-2
+                  pt-4
+                  border-t
+                  border-black/15
+                "
+              >
+                <p
+                  className="
+                    text-sm
+                    font-black
+                    uppercase
+                    tracking-[2px]
+                    text-black
+                  "
+                >
+                  Publication
+                </p>
+              </div>
 
               <Field
                 label="Author"
@@ -1339,10 +1889,15 @@ export default function AdminNewsPage() {
 
               <div
                 className="
+                  col-span-2
                   flex
                   items-center
                   gap-3
-                  pt-7
+                  bg-white
+                  border
+                  border-black/15
+                  px-5
+                  h-[56px]
                 "
               >
                 <input
@@ -1357,6 +1912,11 @@ export default function AdminNewsPage() {
                       e.target.checked
                     )
                   }
+                  className="
+                    w-4
+                    h-4
+                    accent-red-600
+                  "
                 />
 
                 <label
@@ -1366,6 +1926,7 @@ export default function AdminNewsPage() {
                     font-black
                     text-xs
                     tracking-wider
+                    text-black
                   "
                 >
                   Featured article
@@ -1378,25 +1939,38 @@ export default function AdminNewsPage() {
             <div
               className="
                 border-t
-                border-black/10
+                border-black/15
                 p-7
                 flex
                 justify-end
                 gap-3
+                bg-white
               "
             >
               <button
                 onClick={
                   closeEditor
                 }
+                disabled={
+                  saving ||
+                  uploadingImage ||
+                  uploadingLogo ||
+                  uploadingVideo
+                }
                 className="
                   h-[50px]
                   px-7
                   border
                   border-black/20
+                  bg-white
+                  text-black
                   uppercase
                   font-black
                   text-xs
+                  disabled:opacity-40
+                  hover:bg-black
+                  hover:text-white
+                  transition-colors
                 "
               >
                 Cancel
@@ -1407,7 +1981,10 @@ export default function AdminNewsPage() {
                   saveArticle
                 }
                 disabled={
-                  saving
+                  saving ||
+                  uploadingImage ||
+                  uploadingLogo ||
+                  uploadingVideo
                 }
                 className="
                   h-[50px]
@@ -1418,20 +1995,277 @@ export default function AdminNewsPage() {
                   font-black
                   text-xs
                   disabled:opacity-40
+                  disabled:cursor-not-allowed
+                  hover:bg-black
+                  transition-colors
                 "
               >
                 {saving
                   ? "Saving..."
-                  : editingId ===
-                    null
-                    ? "Create Draft"
-                    : "Save Changes"}
+                  : uploadingImage ||
+                    uploadingLogo ||
+                    uploadingVideo
+                    ? "Waiting for upload..."
+                    : editingId ===
+                      null
+                      ? "Create Draft"
+                      : "Save Changes"}
               </button>
             </div>
           </div>
         </div>
       )}
     </main>
+  );
+}
+
+// ============================================================
+// MEDIA UPLOAD CARD
+// ============================================================
+
+function MediaUploadCard({
+  title,
+  description,
+  icon,
+  accept,
+  uploading,
+  previewUrl,
+  type,
+  onUpload,
+  onRemove,
+}: {
+  title: string;
+
+  description: string;
+
+  icon: React.ReactNode;
+
+  accept: string;
+
+  uploading: boolean;
+
+  previewUrl: string;
+
+  type:
+    | "image"
+    | "video";
+
+  onUpload:
+    (
+      file: File
+    ) => Promise<void>;
+
+  onRemove:
+    () => void;
+}) {
+  return (
+    <div
+      className="
+        bg-white
+        border
+        border-black/15
+        p-5
+      "
+    >
+      <div
+        className="
+          flex
+          items-start
+          justify-between
+          gap-5
+        "
+      >
+        <div
+          className="
+            flex
+            gap-3
+          "
+        >
+          <div
+            className="
+              w-[42px]
+              h-[42px]
+              bg-black
+              text-white
+              flex
+              items-center
+              justify-center
+              shrink-0
+            "
+          >
+            {icon}
+          </div>
+
+          <div>
+            <h3
+              className="
+                text-sm
+                font-black
+                uppercase
+                tracking-wider
+                text-black
+              "
+            >
+              {title}
+            </h3>
+
+            <p
+              className="
+                mt-1
+                text-xs
+                leading-relaxed
+                text-black/55
+              "
+            >
+              {description}
+            </p>
+          </div>
+        </div>
+
+        {previewUrl && (
+          <button
+            type="button"
+            onClick={
+              onRemove
+            }
+            className="
+              text-red-600
+              hover:text-red-800
+              transition-colors
+            "
+            title="Remove media"
+          >
+            <CircleX
+              size={19}
+            />
+          </button>
+        )}
+      </div>
+
+      {/* PREVIEW */}
+
+      {previewUrl && (
+        <div
+          className="
+            mt-5
+            overflow-hidden
+            bg-black
+            border
+            border-black/10
+          "
+        >
+          {type ===
+          "image" ? (
+            <img
+              src={previewUrl}
+              alt={title}
+              className="
+                w-full
+                h-[190px]
+                object-cover
+              "
+            />
+          ) : (
+            <video
+              src={previewUrl}
+              controls
+              className="
+                w-full
+                max-h-[320px]
+                bg-black
+              "
+            />
+          )}
+        </div>
+      )}
+
+      {/* UPLOAD */}
+
+      <label
+        className={`
+          mt-5
+          h-[46px]
+          w-full
+          border
+          border-black/20
+          flex
+          items-center
+          justify-center
+          gap-3
+          text-xs
+          uppercase
+          tracking-wider
+          font-black
+          text-black
+          cursor-pointer
+          transition-colors
+
+          ${
+            uploading
+              ? "opacity-50 pointer-events-none"
+              : "hover:bg-black hover:text-white"
+          }
+        `}
+      >
+        {uploading ? (
+          <>
+            <Loader2
+              size={16}
+              className="animate-spin"
+            />
+
+            Uploading...
+          </>
+        ) : (
+          <>
+            <Upload
+              size={16}
+            />
+
+            {previewUrl
+              ? "Replace File"
+              : "Upload File"}
+          </>
+        )}
+
+        <input
+          type="file"
+          accept={accept}
+          className="hidden"
+          disabled={
+            uploading
+          }
+          onChange={async e => {
+            const file =
+              e.target.files?.[0];
+
+            if (!file) {
+              return;
+            }
+
+            await onUpload(
+              file
+            );
+
+            e.target.value =
+              "";
+          }}
+        />
+      </label>
+
+      {previewUrl && (
+        <p
+          className="
+            mt-3
+            text-[11px]
+            text-black/40
+            break-all
+          "
+        >
+          {previewUrl}
+        </p>
+      )}
+    </div>
   );
 }
 
@@ -1472,6 +2306,7 @@ function Field({
           font-black
           text-xs
           tracking-wider
+          text-black
         "
       >
         {label}
@@ -1488,8 +2323,10 @@ function Field({
           w-full
           h-[50px]
           bg-white
+          text-black
+          placeholder:text-black/30
           border
-          border-black/15
+          border-black/20
           px-4
           outline-none
           focus:border-red-600
@@ -1539,6 +2376,7 @@ function TextArea({
           font-black
           text-xs
           tracking-wider
+          text-black
         "
       >
         {label}
@@ -1556,8 +2394,10 @@ function TextArea({
           w-full
           resize-y
           bg-white
+          text-black
+          placeholder:text-black/30
           border
-          border-black/15
+          border-black/20
           p-4
           outline-none
           focus:border-red-600
@@ -1595,6 +2435,7 @@ function SelectField({
           font-black
           text-xs
           tracking-wider
+          text-black
         "
       >
         {label}
@@ -1611,8 +2452,9 @@ function SelectField({
           w-full
           h-[50px]
           bg-white
+          text-black
           border
-          border-black/15
+          border-black/20
           px-4
           outline-none
           focus:border-red-600
