@@ -1,30 +1,22 @@
-import {
-  NextResponse,
-} from "next/server";
+import { NextResponse } from "next/server";
 
 const DUCKZR_API =
   "https://duckzr-studios-api-production.up.railway.app";
 
-export const dynamic =
-  "force-dynamic";
+export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    const response =
-      await fetch(
-        `${DUCKZR_API}/api/news`,
-        {
-          method: "GET",
-
-          headers: {
-            Accept:
-              "application/json",
-          },
-
-          cache:
-            "no-store",
-        }
-      );
+    const response = await fetch(
+      `${DUCKZR_API}/api/news`,
+      {
+        method: "GET",
+        headers: {
+          Accept: "application/json",
+        },
+        cache: "no-store",
+      }
+    );
 
     if (!response.ok) {
       const errorText =
@@ -42,8 +34,7 @@ export async function GET() {
             "Unable to load news.",
         },
         {
-          status:
-            response.status,
+          status: response.status,
         }
       );
     }

@@ -20,22 +20,8 @@ export async function GET(
   context: RouteContext
 ) {
   try {
-    const {
-      slug,
-    } =
+    const { slug } =
       await context.params;
-
-    if (!slug) {
-      return NextResponse.json(
-        {
-          message:
-            "News slug is required.",
-        },
-        {
-          status: 400,
-        }
-      );
-    }
 
     const response =
       await fetch(
@@ -44,14 +30,11 @@ export async function GET(
         )}`,
         {
           method: "GET",
-
           headers: {
             Accept:
               "application/json",
           },
-
-          cache:
-            "no-store",
+          cache: "no-store",
         }
       );
 
