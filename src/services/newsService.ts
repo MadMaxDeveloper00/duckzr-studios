@@ -44,6 +44,7 @@ export async function getNewsBySlug(slug: string,signal?: AbortSignal): Promise<
         {
           Accept: "application/json",
         },
+        
         cache: "no-store",
 
         signal,

@@ -1,46 +1,57 @@
 "use client";
 
-import {
+import 
+{
   useEffect,
   useState,
-} from "react";
+} 
 
-import {
+from "react";
+
+import 
+{
   ArrowLeft,
   ArrowRight,
   CalendarDays,
   UserRound,
   Tag,
   Play,
-} from "lucide-react";
+} 
+
+from "lucide-react";
 
 import Link from "next/link";
 
-import {
+import 
+{
   useParams,
-} from "next/navigation";
+} 
 
-import {
+from "next/navigation";
+
+import 
+{
   getNewsBySlug,
-} from "@/src/services/newsService";
+} 
 
-import type {
+from "@/src/services/newsService";
+
+import type 
+{
   NewsArticle,
-} from "@/src/types/news";
+} 
 
-export default function NewsArticlePage() {
-  const params =
-    useParams<{
+from "@/src/types/news";
+
+export default function NewsArticlePage() 
+{
+  const params = useParams<{
       slug: string;
     }>();
 
-  const slug =
-    params?.slug;
+  const slug = params?.slug;
 
-  const [article, setArticle] =
-    useState<NewsArticle | null>(
-      null
-    );
+  const [article, setArticle] = useState<NewsArticle | null>(null);
 
   const [loading, setLoading] =
     useState(true);
