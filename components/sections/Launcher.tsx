@@ -329,7 +329,7 @@ export default function LauncherSection() {
           >
 
             <Image
-              src="/launcher/launcher-preview.png"
+              src="/launcherSiteImage.png"
               alt="Duckzr Launcher"
               fill
               className="
