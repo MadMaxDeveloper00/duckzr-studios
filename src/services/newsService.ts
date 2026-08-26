@@ -1,18 +1,26 @@
-import type { NewsArticle } from "@/src/types/news";
+import type 
+{
+  NewsArticle,
+} 
+
+from "@/src/types/news";
 
 export async function getNews(signal?: AbortSignal): Promise<NewsArticle[]> 
 {
-  const response = await fetch("/api/news", {
-    method: "GET",
-    headers: 
-    {
-      Accept: "application/json",
-    },
+  const response = await fetch("/api/news",
+      {
+        method: "GET",
 
-    cache: "no-store",
+        headers: 
+        {
+          Accept: "application/json",
+        },
 
-    signal,
-  });
+        cache: "no-store",
+
+        signal,
+      }
+    );
 
   if (!response.ok) 
   {
@@ -21,10 +29,36 @@ export async function getNews(signal?: AbortSignal): Promise<NewsArticle[]>
 
   const data = await response.json();
 
-  if (!Array.isArray(data)) 
+  return Array.isArray(data)
+    ? data
+    : [];
+}
+
+export async function getNewsBySlug(slug: string,signal?: AbortSignal): Promise<NewsArticle | null> 
+{
+  const response = await fetch(`/api/news/${encodeURIComponent(slug)}`,
+      {
+        method: "GET",
+
+        headers: 
+        {
+          Accept: "application/json",
+        },
+        cache: "no-store",
+
+        signal,
+      }
+    );
+
+  if (response.status === 404) 
   {
-    return [];
+    return null;
   }
 
-  return data;
+  if (!response.ok) 
+  {
+    throw new Error(`Failed to load article: ${response.status}`);
+  }
+
+  return await response.json();
 }

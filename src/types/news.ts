@@ -9,35 +9,30 @@ export type NewsContentType =
   | "esports"
   | "system";
 
-export interface NewsArticle {
+export interface NewsArticle 
+{
   id: number;
-
   slug: string;
 
   title: string;
-
   description: string;
 
   contentPreview?: string | null;
+  content?: string | null;
 
   category: string;
-
   game: string;
-
   tag: string;
 
   type: NewsContentType;
 
   imageUrl?: string | null;
-
   videoUrl?: string | null;
-
   videoDurationSeconds?: number | null;
 
   logoUrl?: string | null;
 
   author: string;
-
   source: string;
 
   publishedAt: string;
