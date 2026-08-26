@@ -94,5 +94,4 @@ export interface CreateNewsRequest
   featured: boolean;
 }
 
-export type UpdateNewsRequest =
-  CreateNewsRequest;
+export type UpdateNewsRequest = CreateNewsRequest;

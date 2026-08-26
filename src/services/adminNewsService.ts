@@ -31,24 +31,39 @@ export async function getAdminNews(
       {
         method: "GET",
 
-        headers:
-          getAuthHeaders(
-            token
-          ),
+        headers: {
+          Accept:
+            "application/json",
+
+          Authorization:
+            `Bearer ${token}`,
+        },
 
         cache:
           "no-store",
       }
     );
 
+  const text = await response.text();
+
+  console.log(
+    "[ADMIN NEWS GET]",
+    response.status,
+    text
+  );
+
   if (!response.ok) {
     throw new Error(
-      `Failed to load news: ${response.status}`
+      `Admin news failed (${response.status}): ${text}`
     );
   }
 
+  if (!text) {
+    return [];
+  }
+
   const data =
-    await response.json();
+    JSON.parse(text);
 
   return Array.isArray(data)
     ? data
@@ -92,40 +107,38 @@ export async function getAdminNewsById(
 // CREATE
 // ============================================================
 
-export async function createNews(
-  request:
-    CreateNewsRequest,
-  token: string
-): Promise<AdminNewsArticle> {
-  const response =
-    await fetch(
-      "/api/admin/news",
+export async function createNews(request: CreateNewsRequest,token: string): Promise<AdminNewsArticle> 
+{
+  const response = await fetch("/api/admin/news",
       {
         method: "POST",
 
-        headers:
-          getAuthHeaders(
-            token
-          ),
+        headers: 
+        {
+          Accept: "application/json",
 
-        body:
-          JSON.stringify(
-            request
-          ),
+          "Content-Type": "application/json",
+
+          Authorization: `Bearer ${token}`,
+        },
+
+        body: JSON.stringify(request),
       }
     );
 
-  if (!response.ok) {
-    const error =
-      await response.text();
+  const text = await response.text();
 
-    throw new Error(
-      error ||
-      `Create failed: ${response.status}`
-    );
+  console.log("[ADMIN NEWS CREATE]",
+    response.status,
+    text
+  );
+
+  if (!response.ok) 
+  {
+    throw new Error(`Create failed (${response.status}): ${text}`);
   }
 
-  return response.json();
+  return JSON.parse(text);
 }
 
 // ============================================================

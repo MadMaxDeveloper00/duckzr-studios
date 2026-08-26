@@ -122,19 +122,24 @@ export default function AdminNewsPage() {
   // TOKEN
   // ============================================================
 
-  function getToken() {
-    if (
-      typeof window ===
+  function getToken() 
+  {
+    if (typeof window ===
       "undefined"
-    ) {
+    ) 
+    {
       return "";
     }
 
-    return (
-      localStorage.getItem(
-        "duckzr_token"
-      ) ?? ""
-    );
+    const token = localStorage.getItem("duckzr_token");
+
+    console.log("[ADMIN TOKEN]",token
+        ? `FOUND (${token.length} chars)`
+        : "NOT FOUND");
+
+    return token ?? "";
+
+    return (localStorage.getItem("duckzr_token") ?? "");
   }
 
   // ============================================================
@@ -169,14 +174,17 @@ export default function AdminNewsPage() {
         result
       );
     }
-    catch (error) {
-      console.error(error);
+    catch (error) 
+    {
+      console.error("ADMIN NEWS LOAD ERROR:",error);
 
-      setError(
-        "Unable to load the administrative news feed."
+      setError(error instanceof Error
+          ? error.message
+          : "Unable to load the administrative news feed."
       );
     }
-    finally {
+    finally 
+    {
       setLoading(false);
     }
   }
@@ -390,17 +398,19 @@ export default function AdminNewsPage() {
 
       await loadArticles();
     }
-    catch (error) {
-      console.error(error);
+    catch (error) 
+    {
+      console.error("ADMIN NEWS SAVE ERROR:",error);
 
-      setError(
-        editingId ===
-        null
-          ? "Unable to create article."
-          : "Unable to update article."
+      setError(error instanceof Error
+          ? error.message
+          : editingId === null
+            ? "Unable to create article."
+            : "Unable to update article."
       );
     }
-    finally {
+    finally 
+    {
       setSaving(false);
     }
   }
