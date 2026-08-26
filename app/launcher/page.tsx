@@ -350,7 +350,7 @@ export default function LauncherPage() {
               >
 
                 <Image
-                  src="/launcher-preview.png"
+                  src="/LauncherImage.png"
                   alt="DuckzrHub Client"
                   width={1100}
                   height={650}
