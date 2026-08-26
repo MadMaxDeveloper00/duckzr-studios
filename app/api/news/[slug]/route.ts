@@ -1,63 +1,65 @@
-import 
-{
+import {
   NextRequest,
   NextResponse,
-} 
+} from "next/server";
 
-from "next/server";
+const DUCKZR_API =
+  "https://duckzr-studios-api-production.up.railway.app";
 
-const DUCKZR_API = "https://duckzr-studios-api-production.up.railway.app";
+export const dynamic =
+  "force-dynamic";
 
-export const dynamic = "force-dynamic";
-
-type RouteContext = 
-{
-  params: Promise<
-  {
+type RouteContext = {
+  params: Promise<{
     slug: string;
   }>;
 };
 
-export async function GET(request: NextRequest,context: RouteContext) 
-{
-  try 
-  {
-    const 
-    {
+export async function GET(
+  request: NextRequest,
+  context: RouteContext
+) {
+  try {
+    const {
       slug,
-    } = await context.params;
+    } =
+      await context.params;
 
-    if (!slug) 
-    {
+    if (!slug) {
       return NextResponse.json(
         {
-          message: "News slug is required.",
+          message:
+            "News slug is required.",
         },
-
         {
           status: 400,
         }
       );
     }
 
-    const response = await fetch(`${DUCKZR_API}/api/news/${encodeURIComponent(slug)}`,
+    const response =
+      await fetch(
+        `${DUCKZR_API}/api/news/${encodeURIComponent(
+          slug
+        )}`,
         {
           method: "GET",
 
-          headers: 
-          {
-            Accept: "application/json",
+          headers: {
+            Accept:
+              "application/json",
           },
 
-          cache: "no-store",
+          cache:
+            "no-store",
         }
       );
 
-    if (response.status === 404) 
-    {
+    if (response.status === 404) {
       return NextResponse.json(
         {
-          message: "News article not found.",
+          message:
+            "News article not found.",
         },
         {
           status: 404,
@@ -65,48 +67,53 @@ export async function GET(request: NextRequest,context: RouteContext)
       );
     }
 
-    if (!response.ok) 
-    {
-      const errorText = await response.text();
+    if (!response.ok) {
+      const errorText =
+        await response.text();
 
-      console.error("Duckzr API article error:",
+      console.error(
+        "Duckzr API article error:",
         response.status,
         errorText
       );
 
       return NextResponse.json(
         {
-          message: "Unable to load article.",
+          message:
+            "Unable to load article.",
         },
-
         {
-          status: response.status,
+          status:
+            response.status,
         }
       );
     }
 
-    const data = await response.json();
+    const data =
+      await response.json();
 
-    return NextResponse.json(data,
+    return NextResponse.json(
+      data,
       {
         status: 200,
-
-        headers: 
-        {
-          "Cache-Control": "no-store, no-cache, must-revalidate",
+        headers: {
+          "Cache-Control":
+            "no-store, no-cache, must-revalidate",
         },
       }
     );
   }
-  catch (error) 
-  {
-    console.error("News article proxy error:",error);
+  catch (error) {
+    console.error(
+      "News article proxy error:",
+      error
+    );
 
     return NextResponse.json(
       {
-        message: "Unable to connect to Duckzr API.",
+        message:
+          "Unable to connect to Duckzr API.",
       },
-
       {
         status: 500,
       }
