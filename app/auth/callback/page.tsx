@@ -6,8 +6,7 @@ import { useRouter } from "next/navigation";
 
 export default function AuthCallbackPage() {
 
-  const router =
-    useRouter();
+  const router = useRouter();
 
   const [provider, setProvider] =
     useState("");
@@ -26,6 +25,13 @@ export default function AuthCallbackPage() {
 
   const [providerAvatar, setProviderAvatar] =
     useState("");
+
+  const [isValidLogin, setIsValidLogin] =
+    useState(false);
+
+  // ============================================================
+  // CALLBACK
+  // ============================================================
 
   useEffect(() => {
 
@@ -55,39 +61,72 @@ export default function AuthCallbackPage() {
     const providerAvatar =
       params.get("providerAvatar");
 
-    if (token) {
-      localStorage.setItem(
-        "duckzr_token",
-        token
-      );
+    // ============================================================
+    // VALIDATE CALLBACK
+    // ============================================================
+
+    if (
+      !token ||
+      !username ||
+      !provider
+    ) {
+
+      setIsValidLogin(false);
+
+      return;
     }
 
-    localStorage.setItem("duckzr_user",
-      JSON.stringify({
-        username,
-        tag,
-        avatar,
-        provider,
-        providerUsername,
-        providerAvatar
-      })
+    const normalizedProvider =
+      provider.toLowerCase();
+
+    // ============================================================
+    // TOKEN
+    // ============================================================
+
+    localStorage.setItem(
+      "duckzr_token",
+      token
     );
 
-    if (provider === "discord") {
+    // ============================================================
+    // USER
+    // ============================================================
 
-      localStorage.setItem("duckzr_user",
-        JSON.stringify({
-          username,
-          tag,
-          avatar,
-          provider,
-          providerUsername,
-          providerAvatar
-        })
-      );
-    }
+    const duckzrUser = {
 
-    if (provider === "google") {
+      username:
+        username ?? "",
+
+      tag:
+        tag ?? "",
+
+      avatar:
+        avatar ?? "",
+
+      provider:
+        normalizedProvider,
+
+      providerUsername:
+        providerUsername ?? "",
+
+      providerAvatar:
+        providerAvatar ?? ""
+    };
+
+    localStorage.setItem(
+      "duckzr_user",
+      JSON.stringify(
+        duckzrUser
+      )
+    );
+
+    // ============================================================
+    // PROVIDER STATE
+    // ============================================================
+
+    if (
+      normalizedProvider === "google"
+    ) {
 
       localStorage.setItem(
         "duckzr_google",
@@ -97,50 +136,238 @@ export default function AuthCallbackPage() {
       );
     }
 
-    setProvider(provider || "");
-    setUsername(username || "");
-    setTag(tag || "");
-    setAvatar(avatar || "");
+    if (
+      normalizedProvider === "discord"
+    ) {
+
+      localStorage.setItem(
+        "duckzr_discord",
+        JSON.stringify({
+          connected: true
+        })
+      );
+    }
+
+    // ============================================================
+    // UI STATE
+    // ============================================================
+
+    setProvider(
+      normalizedProvider
+    );
+
+    setUsername(
+      username ?? ""
+    );
+
+    setTag(
+      tag ?? ""
+    );
+
+    setAvatar(
+      avatar ?? ""
+    );
+
     setProviderUsername(
-      providerUsername || ""
+      providerUsername ?? ""
     );
 
     setProviderAvatar(
-      providerAvatar || ""
+      providerAvatar ?? ""
     );
 
-    setTimeout(() => {
+    setIsValidLogin(true);
 
-      try {
+    // ============================================================
+    // LAUNCHER CALLBACK
+    // ============================================================
 
-        window.location.href =
-          "duckzr://auth-success";
+    const timer =
+      window.setTimeout(() => {
 
-      } catch {}
+        try {
 
-    }, 2500);
+          window.location.href =
+            "duckzr://auth-success";
+
+        }
+        catch {
+
+          // O usuário pode estar acessando pelo navegador/site.
+        }
+
+      }, 2500);
+
+    return () => {
+
+      window.clearTimeout(
+        timer
+      );
+    };
 
   }, []);
 
+  // ============================================================
+  // OPEN SETTINGS
+  // ============================================================
+
   function OpenSettings() {
 
-    router.push("/settings");
-
+    router.push(
+      "/settings"
+    );
   }
+
+  // ============================================================
+  // PROVIDER
+  // ============================================================
 
   const providerName =
     provider === "discord"
       ? "Discord"
       : provider === "google"
-      ? "Google"
-      : "Discord";
+        ? "Google"
+        : "Account";
 
   const providerLogo =
     provider === "discord"
-      ? "/icons/logo_Google_FullColor_3x_830x271px.original.png"
-      : "/icons/Discord-Logo-White.png";
+      ? "/icons/Discord-Logo-White.png"
+      : provider === "google"
+        ? "/icons/logo_Google_FullColor_3x_830x271px.original.png"
+        : "/DSCompact.png";
+
+  // ============================================================
+  // DUCKZR AVATAR
+  // ============================================================
+
+  const duckzrAvatar =
+    avatar
+      ? avatar.startsWith("http")
+        ? avatar
+        : `https://duckzr-studios-api-production.up.railway.app/avatars/${avatar}`
+      : "/default.png";
+
+  // ============================================================
+  // INVALID CALLBACK
+  // ============================================================
+
+  if (!isValidLogin) {
+
+    return (
+
+      <main
+        className="
+          relative
+          h-screen
+          overflow-hidden
+          bg-black
+          text-white
+          flex
+          items-center
+          justify-center
+        "
+      >
+
+        <div
+          className="
+            absolute
+            inset-0
+            bg-cover
+            bg-center
+            opacity-30
+          "
+          style={{
+            backgroundImage:
+              "url('/images/settings/DuckzrStudios_LoginBG_Interface.png')"
+          }}
+        />
+
+        <div
+          className="
+            absolute
+            inset-0
+            bg-gradient-to-b
+            from-black/40
+            to-black
+          "
+        />
+
+        <div
+          className="
+            relative
+            z-20
+            w-[560px]
+            rounded-3xl
+            border
+            border-white/10
+            bg-white/5
+            backdrop-blur-xl
+            p-10
+            text-center
+            shadow-2xl
+          "
+        >
+
+          <Image
+            src="/DSCompact.png"
+            alt="Duckzr Studios"
+            width={110}
+            height={110}
+            className="mx-auto"
+          />
+
+          <h1
+            className="
+              mt-5
+              text-3xl
+              font-black
+            "
+          >
+            Authentication failed
+          </h1>
+
+          <p
+            className="
+              mt-4
+              text-white/55
+            "
+          >
+            We couldn't complete your login.
+            Please return and try again.
+          </p>
+
+          <button
+            onClick={() =>
+              router.push("/login")
+            }
+            className="
+              mt-8
+              h-12
+              px-8
+              rounded-xl
+              bg-white
+              text-black
+              font-bold
+              transition
+              hover:scale-[1.03]
+              active:scale-[0.98]
+            "
+          >
+            Back to Login
+          </button>
+
+        </div>
+
+      </main>
+    );
+  }
+
+  // ============================================================
+  // PAGE
+  // ============================================================
 
   return (
+
     <main
       className="
         relative
@@ -180,7 +407,9 @@ export default function AuthCallbackPage() {
         "
       />
 
+      {/* ======================================================== */}
       {/* TOP LEFT */}
+      {/* ======================================================== */}
 
       <div
         className="
@@ -194,22 +423,12 @@ export default function AuthCallbackPage() {
         "
       >
 
-        <div
-          className="
-            flex
-            items-center
-            gap-3
-          "
-        >
-
-          <Image
-            src="/DSCompact.png"
-            alt="Duckzr"
-            width={200}
-            height={200}
-          />
-
-        </div>
+        <Image
+          src="/DSCompact.png"
+          alt="Duckzr Studios"
+          width={200}
+          height={200}
+        />
 
         <span
           className="
@@ -220,26 +439,23 @@ export default function AuthCallbackPage() {
           ×
         </span>
 
-        <div
+        <Image
+          src={providerLogo}
+          alt={providerName}
+          width={200}
+          height={200}
           className="
-            flex
-            items-center
-            gap-3
+            object-contain
+            max-h-[90px]
+            max-w-[180px]
           "
-        >
-
-          <Image
-            src={providerLogo}
-            alt={providerName}
-            width={300}
-            height={300}
-          />
-
-        </div>
+        />
 
       </div>
 
+      {/* ======================================================== */}
       {/* CARD */}
+      {/* ======================================================== */}
 
       <div
         className="
@@ -265,6 +481,8 @@ export default function AuthCallbackPage() {
           "
         >
 
+          {/* AVATARS */}
+
           <div
             className="
               mb-6
@@ -275,38 +493,56 @@ export default function AuthCallbackPage() {
           >
 
             <Image
-            src={
-              avatar
-                ? avatar.startsWith("http")
-                  ? avatar
-                  : `duckzr-studios-api-production.up.railway.app/avatars/${avatar}`
-                : "/default.png"
-            }
-            alt="avatar"
-            width={82}
-            height={82}
-            className="rounded-full object-cover"
-          />
+              src={duckzrAvatar}
+              alt="Duckzr account"
+              width={82}
+              height={82}
+              className="
+                h-[82px]
+                w-[82px]
+                rounded-full
+                object-cover
+              "
+            />
 
             {
               providerAvatar && (
 
-                <Image
-                  src={providerAvatar}
-                  alt="provider"
-                  width={82}
-                  height={82}
-                  className="
-                    rounded-full
-                    border
-                    border-white/20
-                  "
-                />
+                <>
+
+                  <span
+                    className="
+                      text-white/25
+                      text-xl
+                    "
+                  >
+                    +
+                  </span>
+
+                  <Image
+                    src={providerAvatar}
+                    alt={`${providerName} account`}
+                    width={82}
+                    height={82}
+                    unoptimized
+                    className="
+                      h-[82px]
+                      w-[82px]
+                      rounded-full
+                      border
+                      border-white/20
+                      object-cover
+                    "
+                  />
+
+                </>
 
               )
             }
 
           </div>
+
+          {/* TITLE */}
 
           <h1
             className="
@@ -317,6 +553,8 @@ export default function AuthCallbackPage() {
           >
             You're all set!
           </h1>
+
+          {/* ACCOUNT */}
 
           <p
             className="
@@ -330,18 +568,64 @@ export default function AuthCallbackPage() {
 
             Your account
 
-            <span className="text-white font-semibold">
+            <span
+              className="
+                text-white
+                font-semibold
+              "
+            >
               {" "}
-              {username}#{tag}
+              {username}
+
+              {
+                tag
+                  ? `#${tag}`
+                  : ""
+              }
             </span>
 
             {" "}has been successfully linked with{" "}
 
-            <span className="text-white font-semibold">
+            <span
+              className="
+                text-white
+                font-semibold
+              "
+            >
               {providerName}
-            </span>
+            </span>.
 
           </p>
+
+          {/* PROVIDER USER */}
+
+          {
+            providerUsername && (
+
+              <p
+                className="
+                  mt-3
+                  text-sm
+                  text-white/40
+                "
+              >
+                Connected as{" "}
+
+                <span
+                  className="
+                    text-white/65
+                    font-medium
+                  "
+                >
+                  {providerUsername}
+                </span>
+
+              </p>
+
+            )
+          }
+
+          {/* DESCRIPTION */}
 
           <p
             className="
@@ -359,6 +643,8 @@ export default function AuthCallbackPage() {
             social experience directly with your account.
 
           </p>
+
+          {/* SETTINGS */}
 
           <button
             onClick={OpenSettings}
@@ -386,7 +672,7 @@ export default function AuthCallbackPage() {
               text-white/30
             "
           >
-            Opening...
+            Opening Duckzr Hub...
           </p>
 
         </div>

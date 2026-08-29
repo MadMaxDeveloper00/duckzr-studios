@@ -5,6 +5,7 @@ export const metadata: Metadata = {
   title: "Sign Up - DuckzrStudios",
 };
 
-export default function Page() {
+export default function Page() 
+{
   return <RegisterClient />;
 }

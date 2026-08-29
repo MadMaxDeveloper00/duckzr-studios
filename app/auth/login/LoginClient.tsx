@@ -1,175 +1,491 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
-import { useRouteTransition } from "@/components/transition/RouteTransitionProvider";
 import { useState } from "react";
-import { login } from "@/lib/api";
-import { useAuth } from "@/contexts/AuthContext";
 
-export const metadata = 
-{
-  title: "Sign In - DuckzrStudios",
-};
+import { useRouteTransition } from "@/components/transition/RouteTransitionProvider";
+import { useAuth } from "@/contexts/AuthContext";
+import { login } from "@/lib/api";
 
 export default function LoginPage() {
-    const [username, setUsername] = useState("");
-    const [password, setPassword] = useState("");
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState("");
-    const { navigate } = useRouteTransition();
-    const { setUser, setToken, } = useAuth();
 
-    async function handleLogin(e: React.FormEvent) {
+  const [username, setUsername] =
+    useState("");
 
-  e.preventDefault();
+  const [password, setPassword] =
+    useState("");
 
-  try 
-  {
-    setLoading(true);
+  const [loading, setLoading] =
+    useState(false);
 
-    setError("");
+  const [error, setError] =
+    useState("");
 
-    const user = await login(username, password);
+  const { navigate } =
+    useRouteTransition();
 
-    if (!user.token)
-    {
-      throw new Error("The API did not return an authentication token.");
+  const {
+    setUser,
+    setToken
+  } = useAuth();
+
+  // ============================================================
+  // NORMAL LOGIN
+  // ============================================================
+
+  async function handleLogin(
+    e: React.FormEvent<HTMLFormElement>
+  ) {
+
+    e.preventDefault();
+
+    try {
+
+      setLoading(true);
+
+      setError("");
+
+      const user =
+        await login(
+          username,
+          password
+        );
+
+      if (!user.token) {
+
+        throw new Error(
+          "The API did not return an authentication token."
+        );
+      }
+
+      // Remove sessão anterior.
+      localStorage.removeItem(
+        "duckzr_user"
+      );
+
+      localStorage.removeItem(
+        "duckzr_token"
+      );
+
+      // Salva usuário.
+      localStorage.setItem(
+        "duckzr_user",
+        JSON.stringify(user)
+      );
+
+      // Salva JWT.
+      localStorage.setItem(
+        "duckzr_token",
+        user.token
+      );
+
+      // Atualiza AuthContext.
+      setUser(user);
+
+      setToken(
+        user.token
+      );
+
+      navigate("/");
+
     }
+    catch (err: unknown)
+    {
+      if (err instanceof Error) 
+      {
+        setError(err.message);
+      }
+      else 
+      {
+        setError("An unexpected error occurred.");
+      }
 
-    localStorage.removeItem("duckzr_user");
-    localStorage.removeItem("duckzr_token");
+    }
+    finally {
 
-    /* SALVA USER */
-    localStorage.setItem("duckzr_user",JSON.stringify(user));
-
-    localStorage.setItem("duckzr_token",user.token);
-
-    setUser(user);
-    setToken(user.token);
-
-    navigate("/");
-
-  } 
-  catch (err: any) 
-  {
-    setError(err.message);
-  } 
-  finally 
-  {
-    setLoading(false);
+      setLoading(false);
+    }
   }
-}
-  return (
-    <main className="relative min-h-screen overflow-hidden bg-black">
 
+  // ============================================================
+  // GOOGLE
+  // ============================================================
+
+  function LoginGoogle() {
+
+    window.location.href = "https://duckzr-studios-api-production.up.railway.app/api/auth/login/google";
+  }
+
+  // ============================================================
+  // DISCORD
+  // ============================================================
+
+  function LoginDiscord() {
+
+    window.location.href = "https://duckzr-studios-api-production.up.railway.app/api/auth/login/discord";
+  }
+
+  // ============================================================
+  // PAGE
+  // ============================================================
+
+  return (
+
+    <main
+      className="
+        relative
+        min-h-screen
+        overflow-hidden
+        bg-black
+      "
+    >
+
+      {/* ====================================================== */}
       {/* BACKGROUND */}
-      <div className="absolute inset-0">
+      {/* ====================================================== */}
+
+      <div
+        className="
+          absolute
+          inset-0
+        "
+      >
+
         <Image
           src="/DuckzrStudios_LoginBG_Interface.png"
           alt="Background"
           fill
           priority
-          className="object-cover opacity-60"
+          className="
+            object-cover
+            opacity-60
+          "
         />
+
       </div>
 
       {/* DARK OVERLAY */}
-      <div className="absolute inset-0 bg-black/40" />
 
+      <div
+        className="
+          absolute
+          inset-0
+          bg-black/40
+        "
+      />
+
+      {/* ====================================================== */}
       {/* CONTENT */}
-      <div className="relative z-10 flex min-h-screen flex-col items-center justify-center px-6">
+      {/* ====================================================== */}
+
+      <div
+        className="
+          relative
+          z-10
+          flex
+          min-h-screen
+          flex-col
+          items-center
+          justify-center
+          px-6
+        "
+      >
 
         {/* LOGO */}
+
         <Image
           src="/WhiteLogo.png"
-          alt="Duckzr"
+          alt="Duckzr Studios"
           width={90}
           height={90}
           className="mb-8"
+          priority
         />
 
+        {/* ==================================================== */}
         {/* CARD */}
-        <div className="w-full max-w-[420px] h-[full] overflow-hidden rounded-sm bg-[#e7e7e7] shadow-2xl">
+        {/* ==================================================== */}
 
+        <div
+          className="
+            w-full
+            max-w-[420px]
+            overflow-hidden
+            rounded-sm
+            bg-[#e7e7e7]
+            shadow-2xl
+          "
+        >
+
+          {/* ================================================== */}
           {/* FORM */}
-          <form className="space-y-4" onSubmit={handleLogin}>
+          {/* ================================================== */}
 
-            <h1 className="mb-6 text-3xl font-bold text-black">
+          <form
+            className="
+              space-y-4
+              p-6
+            "
+            onSubmit={handleLogin}
+          >
+
+            <h1
+              className="
+                mb-6
+                text-3xl
+                font-bold
+                text-black
+              "
+            >
               Sign In
             </h1>
 
-            {error && (
-              <div className="mb-4 text-sm text-red-500">{error}</div>
-            )}
+            {/* ERROR */}
+
+            {
+              error && (
+
+                <div
+                  className="
+                    mb-4
+                    text-sm
+                    text-red-500
+                  "
+                >
+                  {error}
+                </div>
+              )
+            }
 
             {/* USERNAME */}
+
             <input
               type="text"
               placeholder="Username"
-              className="mb-4 h-[52px] w-full border border-black/10 bg-white px-4 text-black outline-none focus:border-black"
+              autoComplete="username"
+              required
+              disabled={loading}
+              className="
+                h-[52px]
+                w-full
+                border
+                border-black/10
+                bg-white
+                px-4
+                text-black
+                outline-none
+                transition
+                focus:border-black
+                disabled:opacity-60
+              "
               value={username}
-              onChange={(e) => setUsername(e.target.value)}
+              onChange={(e) =>
+                setUsername(
+                  e.target.value
+                )
+              }
             />
 
             {/* PASSWORD */}
+
             <input
               type="password"
               placeholder="Password"
-              className="mb-4 h-[52px] w-full border border-black/10 bg-white px-4 text-black outline-none focus:border-black"
+              autoComplete="current-password"
+              required
+              disabled={loading}
+              className="
+                h-[52px]
+                w-full
+                border
+                border-black/10
+                bg-white
+                px-4
+                text-black
+                outline-none
+                transition
+                focus:border-black
+                disabled:opacity-60
+              "
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              onChange={(e) =>
+                setPassword(
+                  e.target.value
+                )
+              }
             />
 
             {/* OPTIONS */}
-            <div className="mb-5 flex items-center justify-between text-sm">
 
-              <label className="flex items-center gap-2 text-black/70">
-                <input type="checkbox" />
+            <div
+              className="
+                flex
+                items-center
+                justify-between
+                text-sm
+              "
+            >
+
+              <label
+                className="
+                  flex
+                  items-center
+                  gap-2
+                  text-black/70
+                "
+              >
+
+                <input
+                  type="checkbox"
+                />
+
                 Keep me signed in
+
               </label>
 
-              <button className="text-black/70 hover:text-black">
+              <button
+                type="button"
+                onClick={() =>
+                  navigate(
+                    "/auth/forgot-password"
+                  )
+                }
+                className="
+                  text-black/70
+                  transition
+                  hover:text-black
+                "
+              >
                 Forgot password?
               </button>
 
             </div>
 
             {/* LOGIN BUTTON */}
+
             <button
               type="submit"
               disabled={loading}
-              className="flex h-[54px] w-full items-center justify-center bg-black text-white transition hover:bg-[#333]"
+              className="
+                flex
+                h-[54px]
+                w-full
+                items-center
+                justify-center
+                bg-black
+                text-white
+                transition
+                hover:bg-[#333]
+                disabled:cursor-not-allowed
+                disabled:opacity-60
+              "
             >
-              {loading ? "Signing in..." : "Sign In"}
+
+              {
+                loading
+                  ? "Signing in..."
+                  : "Sign In"
+              }
+
             </button>
 
           </form>
 
+          {/* ================================================== */}
           {/* SOCIAL */}
-          <div className="border-t border-black/10 bg-[#dcdcdc] p-6">
+          {/* ================================================== */}
 
-            <p className="mb-4 text-sm text-black/70 text-center">
+          <div
+            className="
+              border-t
+              border-black/10
+              bg-[#dcdcdc]
+              p-6
+            "
+          >
+
+            <p
+              className="
+                mb-4
+                text-center
+                text-sm
+                text-black/70
+              "
+            >
               Sign in using
             </p>
 
-            <div className="flex gap-3">
+            <div
+              className="
+                flex
+                gap-3
+              "
+            >
 
               {/* GOOGLE */}
-              <button onClick={() => {window.location.href ="duckzr-studios-api-production.up.railway.app/api/auth/login/google";}}
-                  className="w-full h-[58px] bg-white text-black rounded-full font-semibold flex items-center justify-center gap-3 hover:scale-[1.02] transition-all duration-300">
 
-              <img src="https://www.svgrepo.com/show/475656/google-color.svg" className="w-5 h-5"/>
-              
-              Google
+              <button
+                type="button"
+                onClick={LoginGoogle}
+                className="
+                  flex
+                  h-[58px]
+                  w-full
+                  items-center
+                  justify-center
+                  gap-3
+                  rounded-full
+                  bg-white
+                  font-semibold
+                  text-black
+                  transition-all
+                  duration-300
+                  hover:scale-[1.02]
+                "
+              >
+
+                <img
+                  src="https://www.svgrepo.com/show/475656/google-color.svg"
+                  alt=""
+                  width="20"
+                  height="20"
+                />
+
+                Google
+
               </button>
 
               {/* DISCORD */}
-              <button onClick={() => {window.location.href ="duckzr-studios-api-production.up.railway.app/api/auth/login/discord";}}
-                  className="w-full h-[58px] bg-[#F2F3F5] text-black rounded-full font-semibold flex items-center justify-center gap-3 hover:scale-[1.02] transition-all duration-300">
-              <img src="https://www.svgrepo.com/show/353655/discord-icon.svg" className="w-5 h-5"/>
 
-              Discord
+              <button
+                type="button"
+                onClick={LoginDiscord}
+                className="
+                  flex
+                  h-[58px]
+                  w-full
+                  items-center
+                  justify-center
+                  gap-3
+                  rounded-full
+                  bg-[#F2F3F5]
+                  font-semibold
+                  text-black
+                  transition-all
+                  duration-300
+                  hover:scale-[1.02]
+                "
+              >
+
+                <img
+                  src="https://www.svgrepo.com/show/353655/discord-icon.svg"
+                  alt=""
+                  width="20"
+                  height="20"
+                />
+
+                Discord
+
               </button>
 
             </div>
@@ -178,17 +494,34 @@ export default function LoginPage() {
 
         </div>
 
+        {/* ==================================================== */}
         {/* REGISTER */}
-        <div className="mt-6 text-sm text-white/80">
+        {/* ==================================================== */}
+
+        <div
+          className="
+            mt-6
+            text-sm
+            text-white/80
+          "
+        >
 
           Don&apos;t have an account?{" "}
 
           <button
-            onClick={() => navigate("/auth/register")}
-            className="font-semibold text-[#ff0000]"
-            >
-                Create a new account
-            </button>
+            type="button"
+            onClick={() =>
+              navigate(
+                "/auth/register"
+              )
+            }
+            className="
+              font-semibold
+              text-[#ff0000]
+            "
+          >
+            Create a new account
+          </button>
 
         </div>
 
