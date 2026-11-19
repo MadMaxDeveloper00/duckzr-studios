@@ -157,9 +157,9 @@ export default function Footer() {
 
             </div>
 
+            
             {/* SUPPORT */}
             <div>
-
               <h3
                 className="
                   text-white
@@ -177,17 +177,16 @@ export default function Footer() {
               </h3>
 
               <div className="space-y-4 top-20 absolute left-[1220px]">
-
                 {[
-                  "Player Support",
-                  "Terms of Service",
-                  "Privacy Policy",
-                  "Cookies",
-                  "Security",
+                  { label: "Player Support", href: "/legal/support" },
+                  { label: "Terms of Service", href: "/legal/terms" },
+                  { label: "Privacy Policy", href: "/legal/privacy" },
+                  { label: "Cookies", href: "/legal/cookies" },
+                  { label: "Security", href: "/legal/security" },
                 ].map((item) => (
                   <a
-                    key={item}
-                    href="#"
+                    key={item.label}
+                    href={item.href}
                     className="
                       block
                       text-white/50
@@ -196,13 +195,12 @@ export default function Footer() {
                       duration-300
                     "
                   >
-                    {item}
+                    {item.label}
                   </a>
                 ))}
-
               </div>
-
             </div>
+
 
             {/* COMMUNITY */}
             <div>

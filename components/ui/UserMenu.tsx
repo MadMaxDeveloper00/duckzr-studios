@@ -275,19 +275,19 @@ export default function UserMenu() {
 
                 <div className="mt-2 space-y-2 pl-2">
 
-                  <button className="text-sm text-white/70 hover:text-white block h-[44px] w-full rounded-md text-left px-3 py-2 hover:bg-white/10 transition">
+                  <button className="text-sm text-white/70 hover:text-white block h-[44px] w-full rounded-md text-left px-3 py-2 hover:bg-white/10 transition" onClick={() => (window.location.href = "https://duckzrstudios.com/support")}>
                     Support
                   </button>
 
-                  <button className="text-sm text-white/70 hover:text-white block h-[44px] w-full rounded-md text-left px-3 py-2 hover:bg-white/10 transition">
+                  <button className="text-sm text-white/70 hover:text-white block h-[44px] w-full rounded-md text-left px-3 py-2 hover:bg-white/10 transition" onClick={() => (window.location.href = "https://duckzrstudios.com/legal")}>
                     Legal
                   </button>
 
-                  <button className="text-sm text-white/70 hover:text-white block h-[44px] w-full rounded-md text-left px-3 py-2 hover:bg-white/10 transition">
+                  <button className="text-sm text-white/70 hover:text-white block h-[44px] w-full rounded-md text-left px-3 py-2 hover:bg-white/10 transition" onClick={() => (window.location.href = "https://duckzrstudios.com/privacy")}>
                     Privacy Policy
                   </button>
 
-                  <button className="text-sm text-white/70 hover:text-white block h-[44px] w-full rounded-md text-left px-3 py-2 hover:bg-white/10 transition">
+                  <button className="text-sm text-white/70 hover:text-white block h-[44px] w-full rounded-md text-left px-3 py-2 hover:bg-white/10 transition" onClick={() => (window.location.href = "https://duckzrstudios.com/cookies")}>
                     Cookie Policy
                   </button>
 
@@ -480,19 +480,19 @@ export default function UserMenu() {
 
               <div className="mt-2 space-y-2 pl-4">
 
-                <button className="text-sm text-white/70 hover:text-white block h-[44px] w-full rounded-md text-left px-3 py-2 hover:bg-white/20">
+                <button className="text-sm text-white/70 hover:text-white block h-[44px] w-full rounded-md text-left px-3 py-2 hover:bg-white/20" onClick={() => (window.location.href = "https://duckzrstudios.com/legal/support")}>
                   Support
                 </button>
 
-                <button className="text-sm text-white/70 hover:text-white block h-[44px] w-full rounded-md text-left px-3 py-2 hover:bg-white/20">
+                <button className="text-sm text-white/70 hover:text-white block h-[44px] w-full rounded-md text-left px-3 py-2 hover:bg-white/20" onClick={() => (window.location.href = "https://duckzrstudios.com/legal/terms")}>
                   Legal
                 </button>
 
-                <button className="text-sm text-white/70 hover:text-white block h-[44px] w-full rounded-md text-left px-3 py-2 hover:bg-white/20">
+                <button className="text-sm text-white/70 hover:text-white block h-[44px] w-full rounded-md text-left px-3 py-2 hover:bg-white/20" onClick={() => (window.location.href = "https://duckzrstudios.com/legal/privacy")}>
                   Privacy Policy
                 </button>
-                
-                <button className="text-sm text-white/70 hover:text-white block h-[44px] w-full rounded-md text-left px-3 py-2 hover:bg-white/20">
+
+                <button className="text-sm text-white/70 hover:text-white block h-[44px] w-full rounded-md text-left px-3 py-2 hover:bg-white/20" onClick={() => (window.location.href = "https://duckzrstudios.com/legal/cookies")}>
                   Cookies Policy
                 </button>
 
