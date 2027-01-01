@@ -1,4 +1,5 @@
 "use client";
+import Header from "@/components/layout/Header";
 
 import Link from "next/link";
 
@@ -302,8 +303,7 @@ export default function NewsSection() {
     );
   }
 
-  return (
-    <section
+  return (<><Header/><section
       className="
         relative
         w-full
@@ -1164,6 +1164,4 @@ export default function NewsSection() {
 
       )}
 
-    </section>
-  );
-}
+    </section></>); }

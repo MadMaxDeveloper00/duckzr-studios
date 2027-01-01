@@ -1,4 +1,5 @@
 "use client";
+import Header from "@/components/layout/Header";
 
 import {
   Globe,
@@ -13,7 +14,7 @@ const games = [
     id: 1,
     name: "Veyra",
     logo: "/games/VEYRALogo_DuckzrStudios.png",
-    banner: "/games/banners/veyra-banner.jpg",
+    banner: "/games/3809439.jpg",
     video: "/games/videos/veyra.mp4",
     platform: "/platforms/windows.svg",
 
@@ -31,7 +32,7 @@ const games = [
     id: 2,
     name: "ASHEN",
     logo: "/games/AshenLogo_500x500.png",
-    banner: "/games/banners/AshenBanner.jpg",
+    banner: "/games/2843477.jpg",
     video: "/games/videos/launcher.mp4",
     platform: "/platforms/windows.svg",
 
@@ -49,7 +50,7 @@ const games = [
     id: 3,
     name: "APEXIS RACING",
     logo: "/games/ApexisRacingLogo_DuckzrStudios.png",
-    banner: "/games/banners/rebirth-banner.jpg",
+    banner: "/games/3657600.jpg",
     video: "/games/videos/rebirth.mp4",
     platform: "/platforms/windows.svg",
 
@@ -95,6 +96,7 @@ export default function GamesPage() {
       "
     >
 
+      <Header />
       {/* HERO */}
       <section
         className="
@@ -177,6 +179,8 @@ export default function GamesPage() {
 
             <div
               key={game.id}
+              id={game.name.toLowerCase().replaceAll(" ", "-")}
+              style={{scrollMarginTop: 90}}
               className={`
                 group
                 relative
@@ -504,3 +508,4 @@ export default function GamesPage() {
     </main>
   );
 }
+

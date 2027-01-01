@@ -1,3 +1,6 @@
+import {headers,cookies} from "next/headers";
+import {isLocale, detect} from "@/lib/locales";
+import {LanguageProvider} from "@/components/layout/StudioNav";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 
@@ -26,14 +29,17 @@ export const metadata: Metadata = {
   description: "Interactive game studio experience",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
 
+  const requestHeaders = await headers();
+  const code = requestHeaders.get("x-ds-locale") ?? "";
+  const locale = isLocale(code) ? code : detect((await cookies()).get("ds_locale")?.value ?? "",requestHeaders.get("accept-language") ?? "");
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang={locale} suppressHydrationWarning>
 
       <body
         className={`
@@ -42,7 +48,7 @@ export default function RootLayout({
         `}
       >
 
-        <AuthProvider>
+        <LanguageProvider locale={locale}><AuthProvider>
 
           <PresenceProvider/>
 
@@ -54,10 +60,12 @@ export default function RootLayout({
 
           </RouteTransitionProvider>
 
-        </AuthProvider>
+        </AuthProvider></LanguageProvider>
 
       </body>
 
     </html>
   );
 }
+
+
