@@ -5,9 +5,7 @@ import { useRouteTransition } from "@/components/transition/RouteTransitionProvi
 import { useState } from "react";
 import { register } from "@/lib/api";
 
-export const metadata = {
-  title: "Register - DuckzrStudios",
-};
+
 
 export default function RegisterPage() {
 
@@ -39,6 +37,7 @@ export default function RegisterPage() {
   async function handleRegister(e: React.FormEvent<HTMLFormElement>) 
   {
     e.preventDefault();
+    if(loading) return;
 
     try 
     {
@@ -47,6 +46,7 @@ export default function RegisterPage() {
 
       setError("");
 
+      if(!username.trim()) throw new Error("Enter a username.");
       if (!acceptedTerms) {
 
         throw new Error(
@@ -55,8 +55,8 @@ export default function RegisterPage() {
       }
 
       await register(
-        username,
-        email,
+        username.trim(),
+        email.trim(),
         password
       );
 
@@ -146,10 +146,7 @@ export default function RegisterPage() {
 
       {/* CONTENT */}
 
-      <div
-        className="
-          relative
-          z-10
+      <div style={{padding:"36px 16px",gap:22}} className="relative z-10
           flex
           min-h-screen
           flex-col
@@ -190,7 +187,7 @@ export default function RegisterPage() {
               space-y-4
               p-6
             "
-            onSubmit={handleRegister}
+            style={{padding:"clamp(16px,5vw,28px)",display:"grid",gap:16}} onSubmit={handleRegister}
           >
 
             <h1
@@ -205,8 +202,7 @@ export default function RegisterPage() {
             </h1>
 
             {error && (
-
-              <div
+              <div role="alert"
                 className="
                   mb-4
                   text-sm
@@ -222,7 +218,7 @@ export default function RegisterPage() {
 
             <input
               type="text"
-              placeholder="Username"
+              placeholder="Username" aria-label="Username"
               value={username}
               onChange={(e) =>
                 setUsername(
@@ -251,7 +247,7 @@ export default function RegisterPage() {
 
             <input
               type="email"
-              placeholder="Email"
+              placeholder="Email" aria-label="Email"
               value={email}
               onChange={(e) =>
                 setEmail(
@@ -280,7 +276,7 @@ export default function RegisterPage() {
 
             <input
               type="password"
-              placeholder="Password"
+              placeholder="Password" aria-label="Password"
               value={password}
               onChange={(e) =>
                 setPassword(
@@ -318,7 +314,7 @@ export default function RegisterPage() {
             >
 
               <input
-                type="checkbox"
+                type="checkbox" required
                 checked={acceptedTerms}
                 onChange={(e) =>
                   setAcceptedTerms(
@@ -330,7 +326,7 @@ export default function RegisterPage() {
               />
 
               <span>
-                I agree to the Terms of Service and Privacy Policy.
+                I agree to the <a className="underline" target="_blank" rel="noopener noreferrer" href="/legal/terms">Terms of Service</a> and <a className="underline" target="_blank" rel="noopener noreferrer" href="/legal/privacy">Privacy Policy</a>.
               </span>
 
             </label>
@@ -387,13 +383,13 @@ export default function RegisterPage() {
               Register using
             </p>
 
-            <div className="flex gap-3">
+            <div style={{padding:16,flexWrap:"wrap"}} className="flex gap-3">
 
               {/* GOOGLE */}
 
               <button
                 type="button"
-                onClick={RegisterGoogle}
+                disabled={loading} onClick={RegisterGoogle}
                 className="
                   flex
                   h-[54px]
@@ -404,19 +400,12 @@ export default function RegisterPage() {
                   bg-white
                   text-black
                   transition
-                  hover:bg-black
-                  hover:text-white
+                  hover:bg-white/80
+                  hover:text-black
                 "
               >
 
-                <img
-                  src="https://www.svgrepo.com/show/475656/google-color.svg"
-                  alt=""
-                  width="20"
-                  height="20"
-                />
-
-                Google
+                <Image unoptimized src="/icons/logo_Google_FullColor_3x_830x271px.original.png" alt="Google" width={74} height={24}/>
 
               </button>
 
@@ -424,7 +413,7 @@ export default function RegisterPage() {
 
               <button
                 type="button"
-                onClick={RegisterDiscord}
+                disabled={loading} onClick={RegisterDiscord}
                 className="
                   flex
                   h-[54px]
@@ -439,12 +428,7 @@ export default function RegisterPage() {
                 "
               >
 
-                <img
-                  src="https://www.svgrepo.com/show/353655/discord-icon.svg"
-                  alt=""
-                  width="20"
-                  height="20"
-                />
+                <Image unoptimized src="/icons/Discord-Logo-White.png" alt="" width={21} height={16}/>
 
                 Discord
 

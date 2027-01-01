@@ -1,481 +1,99 @@
 "use client";
 
+import {useContext,useState,useRef} from "react";
 import Image from "next/image";
-import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useMemo, useState } from "react";
+import {ArrowUpRight,ChevronLeft,ChevronRight} from "lucide-react";
+import {LocaleContext} from "@/components/layout/StudioNav";
+import {artwork} from "@/data/gameArt";
+import styles from "./Games.module.css";
 
-const games = [
-  {
-    id: 1,
-    title: "Veyra",
-    genre: "Competitive FPS",
-    description:
-      "A high precision tactical shooter focused on movement, aim and aggressive gameplay.",
-    banner: "/games/veyra-banner.png",
-    logo: "/games/VEYRALogo_DuckzrStudios.png",
-    logoBlack: "/games/veyraLogo_DuckzrStudios_Black.png"
+const words = {
+  "pt-br":{
+    heading:"Nossos jogos",prev:"Anterior",next:"A seguir",open:"Explorar jogo",all:"Todos os jogos",
+    genres:["FPS tático • 5v5","Terror • Um jogador","Corrida"],
+    text:["Domine os ângulos, combine habilidades e abra espaço para sua equipe em confrontos cinco contra cinco.","Explore as ruas abandonadas de Norilsk. No frio e na escuridão, cada som pode mudar seu próximo passo.","Encontre o ponto de frenagem, acerte a trajetória e ganhe tempo a cada curva."]
   },
-
-  {
-    id: 2,
-    title: "ASHEN",
-    genre: "Horror Survival",
-    description:
-      "Survive abandoned frozen cities while uncovering secrets hidden beneath the snow.",
-    banner: "/games/AshenBanner.png",
-    logo: "/games/AshenLogo_500x500.png",
-    logoBlack: "/games/ashenLogo_DuckzrStudios_Black.png"
+  "en-us":{
+    heading:"Our games",prev:"Previous",next:"Up next",open:"Explore game",all:"All games",
+    genres:["Tactical FPS • 5v5","Horror • Single player","Racing"],
+    text:["Hold angles, combine abilities and make space for your team in five-on-five firefights.","Explore the abandoned streets of Norilsk. In the cold and dark, every sound could change your next move.","Find the braking point, hit the apex and shave time off every lap."]
   },
-
-  {
-    id: 3,
-    title: "APEXIS RACING",
-    genre: "CAR GAMING",
-    description:
-      "Apexis Racing is a gamimg by drivers, felling the track and win the GrandPrix!",
-    banner: "/games/half-banner.png",
-    logo: "/games/ApexisRacingLogo_DuckzrStudios.png",
-    logoBlack: "/games/ApexisRacingLogo_DuckzrStudios_Black.png"
-  },
-];
-
-export default function GamesSection() {
-
-  const [current, setCurrent] = useState(0);
-
-  const currentGame = games[current];
-
-  const currentTrailer = useMemo(() => {
-    switch (currentGame.id) {
-      case 1:
-        return "/games/veyra-trailer.mp4";
-      case 2:
-        return "/games/revenant-trailer.mp4";
-      case 3:
-        return "/games/half-trailer.mp4";
-    }
-  }, [currentGame.id]);
-
-  const currentTextTrailer = useMemo(() => {
-    switch(currentGame?.id){
-      case 1: return "texto da case 1";
-      case 2: return "texto da case 2";
-      case 3: return "texto da case 3";
-      default: return "";
-    }
-  }, [currentGame?.id]);
-
-  const nextGame =
-    games[(current + 1) % games.length];
-
-  function handleNext() {
-
-    setCurrent((prev) =>
-      (prev + 1) % games.length
-    );
+  "es-es":{
+    heading:"Nuestros juegos",prev:"Anterior",next:"A continuación",open:"Explorar juego",all:"Todos los juegos",
+    genres:["FPS táctico • 5v5","Terror • Un jugador","Carreras"],
+    text:["Controla los ángulos, combina habilidades y abre espacio para tu equipo en combates cinco contra cinco.","Explora las calles abandonadas de Norilsk. En la oscuridad y el frío, cada sonido puede cambiar tu próximo paso.","Encuentra el punto de frenada, ajusta la trazada y gana tiempo en cada curva."]
   }
+};
 
-  function handlePrev() {
-
-    setCurrent((prev) =>
-      prev === 0
-        ? games.length - 1
-        : prev - 1
-    );
+export default function Games({catalog,library=false}:{catalog:{name:string;href:string}[];library?:boolean}){
+  const locale=useContext(LocaleContext);
+  const t=words[locale];
+  const [index,setIndex]=useState(0);
+  const origin=useRef<{x:number;y:number}|null>(null);
+  const [failed,setFailed]=useState<string[]>([]);
+  const games=artwork.map((art,i)=>{
+    const remote=catalog.find(item=>item.name.toUpperCase()===art.name);
+    const href=remote?.href || "/projects#"+art.slug;
+    return {...art,genre:t.genres[i],description:t.text[i],url:href.startsWith("/")?"/"+locale+href:href};
+  });
+  const active=games[index];
+  const next=games[(index+1)%games.length];
+  function move(delta:number){setIndex(i=>(i+delta+games.length)%games.length);}
+  function mark(game:typeof active,dark=false){
+    const image=dark?game.dark:game.logo;
+    return <span className={styles.mark}>
+      {failed.includes(image.src)?<strong>{game.name}</strong>:
+        <Image src={image} alt={game.name} unoptimized onError={()=>setFailed(old=>[...old,image.src])}/>}
+    </span>;
   }
-
-  return (
-    <section
-      className="
-        relative
-        w-full
-        py-24
-        overflow-hidden
-        bg-[#111111]
-      "
-    >
-
-      {/* CONTAINER */}
-      <div
-        className="
-          relative
-          mx-auto
-          flex
-          h-[360px]
-          w-[92%]
-          max-w-[1700px]
-          items-center
-        "
-      >
-
-        {/* ========================= */}
-        {/* LEFT / MAIN GAME */}
-        {/* ========================= */}
-
-        <div
-          className="
-            relative
-            z-10
-            h-[580px]
-            w-[440px]
-            left-10
-            overflow-hidden
-            rounded-[28px]
-            bg-[#1a1a1a]
-          "
-        >
-
-          {/* MAIN BANNER */}
-          <Image
-            src={currentGame.banner}
-            alt={currentGame.title}
-            fill
-            priority
-            className="
-              object-cover
-              transition-all
-              duration-700
-            "
-          />
-
-          {/* DARK OVERLAY */}
-          <div
-            className="
-              absolute
-              inset-0
-              bg-gradient-to-r
-              from-black/80
-              via-black/20
-              to-transparent
-            "
-          />
-
-          {/* GAME CONTENT */}
-          <div
-            className="
-              absolute
-              left-10
-              top-1/2
-              z-20
-              max-w-[520px]
-              -translate-y-1/2
-            "
-          >
-
-            {/* LOGO */}
-            <div
-              className="
-                relative
-                mb-8
-                left-9
-                top-5
-                h-[180px]
-                w-[300px]
-              "
-            >
-
-              <Image
-                src={currentGame.logo}
-                alt={currentGame.title}
-                fill
-                className="object-contain"
-              />
-
-            </div>
-
-            {/* GAME TITLE */}
-            <h1
-              className="
-                text-6xl
-                font-black
-                uppercase
-                tracking-tight
-                text-white
-              "
-            >
-              {currentGame.title}
-            </h1>
-
-            {/* GENRE */}
-            <p
-              className="
-                mt-3
-                text-lg
-                font-semibold
-                uppercase
-                tracking-[0.3em]
-                text-red-500
-              "
-            >
-              {currentGame.genre}
-            </p>
-
-            {/* DESCRIPTION */}
-            <p
-              className="
-                mt-8
-                text-lg
-                leading-relaxed
-                text-white/70
-              "
-            >
-              {currentGame.description}
-            </p>
-
-          </div>
-
-        </div>
-
-        {/* ========================= */}
-        {/* RIGHT PREVIEW */}
-        {/* ========================= */}
-
-        <div
-          className="
-            absolute
-            right-210
-            top-1/2
-            flex
-            h-[540px]
-            w-[300px]
-            -translate-y-1/2
-            overflow-hidden
-            rounded-[24px]
-            border
-            border-white/10
-            bg-[#1a1a1a]
-            shadow-2xl
-          "
-        >
-
-          {/* PREVIEW IMAGE */}
-          <Image
-            src={nextGame.banner}
-            alt={nextGame.title}
-            fill
-            className="
-              object-cover
-              opacity-90
-            "
-          />
-
-          {/* OVERLAY */}
-          <div
-            className="
-              absolute
-              inset-0
-              bg-gradient-to-t
-              from-black
-              via-black/20
-              to-transparent
-            "
-          />
-
-          {/* TITLE */}
-          <div
-            className="
-              absolute
-              bottom-10
-              left-20
-              z-20
-            "
-          >
-
-            <h2
-              className="
-                text-3xl
-                font-black
-                uppercase
-                text-white
-              "
-            >
-              {nextGame.title}
-            </h2>
-
-            <p
-              className="
-                mt-2
-                text-sm
-                uppercase
-                tracking-[0.25em]
-                text-white/60
-              "
-            >
-              NEXT GAME
-            </p>
-
-          </div>
-
-        </div>
-
-        {/* ========================= */}
-        {/* BOTTOM INFO PANEL */}
-        {/* ========================= */}
-
-        <div
-          className="
-            absolute
-            bottom-[-240px]
-            left-[867px]
-            z-40
-            flex
-            h-[750px]
-            w-[99%]
-            items-center
-            justify-between
-            rounded-[24px]
-            bg-white
-            px-10
-            shadow-[0_25px_80px_rgba(0,0,0,0.35)]
-          "
-        >
-
-          {/* LEFT */}
-          <div className="flex items-center gap-30">
-
-            {/* SMALL LOGO */}
-            <div
-              className="
-                relative
-                left-27
-                bottom-40
-                h-[220px]
-                w-[300px]
-                overflow-hidden
-                rounded-xl
-                bg-transparent
-              "
-            >
-
-              <Image
-                src={currentGame.logoBlack}
-                alt={currentGame.title}
-                fill
-                className="object-contain p-2"
-              />
-
-            </div>
-
-            {/* INFO */}
-            <div>
-
-              <h3
-                className="
-                  text-6xl
-                  absolute
-                  bottom-[540px]
-                  font-black
-                  uppercase
-                  text-black
-                "
-              >
-                {currentGame.title}
-              </h3>
-
-              <h6
-                className="
-                  mt-2
-                  max-w-[700px]
-                  text-sm
-                  uppercase
-                  tracking-[0.25em]
-                  absolute
-                  bottom-[490px]
-                  leading-relaxed
-                  text-black/60
-                "
-              >
-                {currentGame.description}
-              </h6>
-
-              <video src={currentTrailer} controls className="mt-4 w-full max-w-[500px] h-[200px] rounded-lg border border-black/10 shadow-lg left-[50px] absolute bottom-[200px]">
-                Watch the trailer
-              </video>
-
-              <h6
-                className="
-                  mt-2
-                  max-w-[600px]
-                  text-sm
-                  uppercase
-                  tracking-[0.25em]
-                  absolute
-                  left-[600px]
-                  bottom-[250px]
-                  leading-relaxed
-                  text-black/60
-                "
-              >
-                {currentTextTrailer}
-              </h6>
-
-            </div>
-
-          </div>
-
-          {/* BUTTONS */}
-          <div className="flex items-center gap-4">
-
-            {/* PREV */}
-            <button
-              onClick={handlePrev}
-              className="
-                flex
-                absolute
-                left-[1450px]
-                h-[58px]
-                w-[58px]
-                items-center
-                justify-center
-                rounded-full
-                border
-                border-black/10
-                bg-black
-                text-white
-                transition-all
-                duration-300
-                hover:scale-115
-                hover:bg-red-600
-              "
-            >
-
-              <ChevronLeft size={24} />
-
-            </button>
-
-            {/* NEXT */}
-            <button
-              onClick={handleNext}
-              className="
-                flex
-                absolute
-                left-[1560px]
-                h-[58px]
-                w-[58px]
-                items-center
-                justify-center
-                rounded-full
-                border
-                border-black/10
-                bg-black
-                text-white
-                transition-all
-                duration-300
-                hover:scale-115
-                hover:bg-red-600
-              "
-            >
-
-              <ChevronRight size={24} />
-
-            </button>
-
-          </div>
-
-        </div>
-
+  function background(game:typeof active){
+    return <Image className={styles.cover} src={game.cover} alt="" fill sizes="(max-width: 760px) 94vw, 42vw" placeholder="blur"/>;
+  }
+  return <section className={styles.games} id="games" aria-label={t.heading}>
+    <div className={styles.inner}>
+      <div className={styles.heading}>
+        {library?<h1>{t.heading}</h1>:<h2>{t.heading}</h2>}
+        {!library && <a href={"/"+locale+"/projects"}>{t.all}<ArrowUpRight size={20}/></a>}
       </div>
-
-    </section>
-  );
+      {library ? <div className={styles.library}>
+        {games.map(game=><article key={game.slug} id={game.slug}>
+          <div className={styles.scene}>{background(game)}{mark(game)}</div>
+          <div className={styles.details}>
+            <small>{game.genre}</small><h2>{game.name}</h2><p>{game.description}</p>
+            {game.url.startsWith("https:") && <a href={game.url}>{t.open}<ArrowUpRight/></a>}
+          </div>
+        </article>)}
+        <aside>Duckzr Mobile <span>• {locale==="en-us" ? "Coming soon" : locale==="pt-br" ? "Em breve" : "Próximamente"}</span></aside>
+      </div> :
+      <div className={styles.stage}
+        onKeyDown={e=>{if(e.key==="ArrowLeft")move(-1);if(e.key==="ArrowRight")move(1);}}
+        onTouchStart={e=>{const p=e.touches[0];origin.current=e.touches.length===1?{x:p.clientX,y:p.clientY}:null;}}
+        onTouchCancel={()=>{origin.current=null;}}
+        onTouchEnd={e=>{
+          if(!origin.current)return;
+          const p=e.changedTouches[0],x=p.clientX-origin.current.x,y=p.clientY-origin.current.y;
+          origin.current=null;
+          if(Math.abs(x)>55 && Math.abs(x)>1.5*Math.abs(y))move(x<0?1:-1);
+        }}>
+        <a className={styles.main} href={active.url} aria-label={active.name}>
+          <div className={styles.scene} key={active.slug}>{background(active)}{mark(active)}<small>{active.genre}</small></div>
+        </a>
+        <button className={styles.peek} onClick={()=>move(1)} aria-label={t.next+" "+next.name}>
+          {background(next)}<span><small>{t.next}</small>{next.name}</span>
+        </button>
+        <div className={styles.info}>
+          <div key={active.slug} aria-live="polite" aria-atomic="true" className={styles.copy}>
+            {mark(active,true)}<small>{active.genre}</small>
+            <p>{active.description}</p>
+            <a href={active.url}>{t.open}<ArrowUpRight size={20}/></a>
+          </div>
+          <div className={styles.controls}>
+            <button aria-label={t.prev} onClick={()=>move(-1)}><ChevronLeft/></button>
+            <span>0{index+1} / 0{games.length}</span>
+            <button aria-label={t.next} onClick={()=>move(1)}><ChevronRight/></button>
+          </div>
+        </div>
+      </div>}
+    </div>
+  </section>;
 }
