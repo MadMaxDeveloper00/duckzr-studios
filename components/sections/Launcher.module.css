@@ -1,0 +1,39 @@
+.launcher{position:relative;overflow:clip;background:radial-gradient(ellipse at 92% 57%,#b90e233d,transparent 52%),#0d0d0e;color:#fbfffe;padding:clamp(86px,9vw,165px) 0}
+.inner{width:min(90%,1700px);margin:auto;display:grid;align-items:center;grid-template-columns:minmax(0,42fr) minmax(0,58fr);gap:5%;container-type:inline-size}
+.copy{min-width:0}
+.kicker{color:#ff3746;text-transform:uppercase;text-indent:2px;letter-spacing:.38em;font-size:14px;font-weight:850}
+.copy h2{font-size:6.25cqw;line-height:.93;font-weight:930;letter-spacing:-.065em;text-transform:uppercase;margin:24px 0 28px}
+.copy h2 span{display:block}
+.copy h2 span:first-child{color:#ff3746}
+.copy h2 span:last-child{color:#fa681e}
+.copy p{color:#d0cfd1;max-width:46ch;line-height:1.58;font-size:clamp(16px,1.29cqw,22px)}
+.copy small{color:#b2afb5;font-size:13px;margin-top:14px;letter-spacing:.04em}
+.actions{display:grid;grid-template-columns:1.1fr 1fr;gap:14px;max-width:540px;margin-top:clamp(28px,3vw,52px)}
+.actions>a,.actions>button{min-height:clamp(64px,5vw,80px)}
+.more{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;gap:12px;background:#ffffff0d;color:white;font-size:clamp(12px,1.02vw,16px);letter-spacing:.08em;text-transform:uppercase;font-weight:800;border:1px solid #ffffff40;overflow:hidden}
+.more:before{content:"";position:absolute;inset:0;background:#cc1429;transform:translateX(-102%);transition:transform .42s cubic-bezier(.2,.75,.22,1);z-index:-1}
+.more svg{transition:transform .34s}
+.more:is(:hover,:focus-visible):before{transform:none}
+.more:is(:hover,:focus-visible) svg{transform:translateX(6px)}
+.shot{display:block;position:relative;width:100%;isolation:isolate;cursor:zoom-in;border-radius:clamp(12px,1.6vw,32px);background:#171719;box-shadow:0 25px 65px #000b;transition:transform .55s}
+.shot:before{content:"";position:absolute;inset:0;border-radius:inherit;background:#b00e23;transform:translate(2.8%,5%);z-index:-1;transition:transform .5s}
+.shot img{display:block;width:100%;height:auto;border:1px solid #ffffff22;border-radius:inherit}
+.shot:is(:hover,:focus-visible){transform:translateY(-6px)}
+.shot:is(:hover,:focus-visible):before{transform:translate(1.4%,2.5%)}
+.shot span,.dialog button{position:absolute;right:14px;bottom:14px;display:grid;place-items:center;border-radius:50%;width:44px;height:44px;background:#141418cf;border:1px solid #ffffff60;color:white}
+.dialog{position:fixed;inset:0;margin:auto;width:min(94vw,1672px);max-width:none;border:none;background:transparent;max-height:95dvh}
+.dialog img{width:100%;height:auto;max-height:94dvh;object-fit:contain}
+.dialog button{top:10px;cursor:pointer}
+.dialog::backdrop{background:#040407ed}
+.launcher :focus-visible{outline:2px solid white;outline-offset:4px}
+.copy .mobile{display:none}
+@media(max-width:950px){
+ .inner{grid-template-columns:minmax(0,1fr);gap:46px}
+ .copy h2{font-size:min(13.3cqw,92px)}
+ .copy p{max-width:60ch}
+}
+@media(pointer:coarse) and (max-width:1100px), (max-width:600px){
+ .copy .desktop{display:none}.actions .mobile{display:inline-grid}.copy small.mobile{display:block}
+}
+@media(max-width:470px){.actions{grid-template-columns:1fr;gap:10px}.copy h2{font-size:13.6cqw}}
+@media(prefers-reduced-motion:reduce){.more:before,.more svg,.shot,.shot:before{transition:none}}

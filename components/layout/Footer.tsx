@@ -178,7 +178,7 @@ export default function Footer() {
 
               <div className="space-y-4 top-20 absolute left-[1220px]">
                 {[
-                  { label: "Player Support", href: "/legal/support" },
+                  { label: "Player Support", href: "mailto:support@duckzrstudios.com" },
                   { label: "Terms of Service", href: "/legal/terms" },
                   { label: "Privacy Policy", href: "/legal/privacy" },
                   { label: "Cookies", href: "/legal/cookies" },

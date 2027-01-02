@@ -1,4 +1,5 @@
 "use client";
+import ProfileMedia from "@/components/ui/ProfileMedia";
 
 import Image from "next/image";
 import {createContext, useContext, useEffect, useRef, useState} from "react";
@@ -114,14 +115,14 @@ export default function Header() {
           onBlur={e=>{if(e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) e.currentTarget.open=false;}}
           onKeyDown={e=>{if(e.key==="Escape"){e.currentTarget.open=false;e.currentTarget.querySelector("summary")?.focus();}}}>
           <summary aria-label={user?.username || t.login+" / "+t.register}>
-            {user ? <><b>{user.username.slice(0,1).toUpperCase()}</b><span>{user.username}<small>#{user.tag}</small></span></> : <User size={38} strokeWidth={1.65}/>}
+            {user ? <><ProfileMedia value={user.avatar} className={s.avatar}/><span>{user.username}<small>#{user.tag}</small></span></> : <User size={38} strokeWidth={1.65}/>}
           </summary>
           <div>
             {user ? <><a href="/settings">{t.settings}</a><button onClick={()=>{if(account.current) account.current.open=false;logout();}}>{t.exit}</button></> :
               <><a href="/auth/login">{t.login}</a><a href="/auth/register">{t.register}</a></>}
             <details>
               <summary>{help[0]}<ChevronDown size={24}/></summary>
-              <a href="/legal/terms">{help[1]}</a><a href="/legal/privacy">{help[2]}</a><a href="/legal/cookies">Cookies</a>
+              <a href="mailto:support@duckzrstudios.com">support@duckzrstudios.com</a><a href="/legal/terms">{help[1]}</a><a href="/legal/privacy">{help[2]}</a><a href="/legal/cookies">Cookies</a>
             </details>
           </div>
         </details>
@@ -145,9 +146,7 @@ export default function Header() {
         <div className={s.tools}>
           <label className={s.search}><input type="search" aria-label={t.search} placeholder={t.search} value={query} onChange={e=>setQuery(e.target.value)}/><Search size={18}/></label>
           {selector}
-          <a href={base+"/launcher"}>{t.download}</a>
-          <a className={s.cta} href={user?"/settings":"/auth/login"}>{user?t.settings:t.login}</a>
-          {user ? <button onClick={()=>{logout();close();}}>{t.exit}</button> : <a href="/auth/register">{t.register}</a>}
+          {user ? <button className={s.cta} onClick={()=>{logout();close();}}>{t.exit}</button> : <><a className={s.cta} href="/auth/login">{t.login}</a><a href="/auth/register">{t.register}</a></>}
         </div>
       </div>
     </dialog>

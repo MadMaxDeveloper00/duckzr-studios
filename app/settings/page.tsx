@@ -48,7 +48,7 @@ export default function SettingsPage() {
       className="
         min-h-screen
         bg-[#0b0b0b]
-        flex
+        flex flex-col lg:flex-row
         text-white
       "
     >
@@ -60,7 +60,7 @@ export default function SettingsPage() {
 
       <main
         className="
-          flex-1
+          flex-1 min-w-0
           p-10
           overflow-y-auto
         "

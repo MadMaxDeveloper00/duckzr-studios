@@ -1,363 +1,60 @@
 "use client";
 
 import Image from "next/image";
-import { ArrowRight, Download } from "lucide-react";
+import {useContext,useState} from "react";
+import {ArrowRight,Check,Copy,Download,Expand,X} from "lucide-react";
+import {useRef} from "react";
+import {LocaleContext} from "@/components/layout/StudioNav";
+import motion from "@/components/ui/Sweep.module.css";
+import s from "./Launcher.module.css";
 
-export default function LauncherSection() {
+const labels={
+  "pt-br":{lines:["Um lugar","para cada","experiência"],intro:"Baixe seus jogos, acompanhe as atualizações e encontre seus amigos no launcher da Duckzr Studios.",download:"Baixar",more:"Saiba mais",copy:"Copiar link",done:"Link copiado",expand:"Ampliar imagem do launcher",close:"Fechar",hint:"Copie o link e abra no seu PC com Windows."},
+  "en-us":{lines:["One place","for every","experience"],intro:"Download your games, stay up to date and connect with friends in the Duckzr Studios launcher.",download:"Download",more:"Learn more",copy:"Copy link",done:"Link copied",expand:"Enlarge launcher preview",close:"Close",hint:"Copy the link and open it on your Windows PC."},
+  "es-es":{lines:["Un lugar","para cada","experiencia"],intro:"Descarga tus juegos, recibe actualizaciones y conecta con tus amigos en el launcher de Duckzr Studios.",download:"Descargar",more:"Saber más",copy:"Copiar enlace",done:"Copiado",expand:"Ampliar imagen del launcher",close:"Cerrar",hint:"Copia el enlace y ábrelo en tu PC con Windows."}
+};
+const installer="/downloads/DuckzrHubSetup.exe";
 
-  return (
-    <section
-      className="
-        relative
-        w-full
-        overflow-hidden
-        bg-[#0d0d0d]
-        py-32
-      "
-    >
-
-      {/* BACKGROUND */}
-      <div className="absolute inset-0">
-
-        <Image
-          src="/launcher/launcher-background.png"
-          alt="Launcher Background"
-          fill
-          className="
-            object-cover
-            opacity-30
-          "
-        />
-
-        {/* OVERLAY */}
-        <div
-          className="
-            absolute
-            inset-0
-            bg-gradient-to-r
-            from-black
-            via-black/80
-            to-black/40
-          "
-        />
-
-      </div>
-
-      {/* RED GLOW */}
-      <div
-        className="
-          absolute
-          right-[-200px]
-          top-1/2
-          h-[500px]
-          w-[500px]
-          -translate-y-1/2
-          rounded-full
-          bg-red-600/20
-          blur-[120px]
-        "
-      />
-
-      {/* CONTENT */}
-      <div
-        className="
-          relative
-          z-10
-          mx-auto
-          flex
-          w-[92%]
-          max-w-[1700px]
-          items-center
-          justify-between
-          gap-20
-        "
-      >
-
-        {/* ========================= */}
-        {/* LEFT CONTENT */}
-        {/* ========================= */}
-
-        <div className="max-w-[720px]">
-
-          {/* SMALL LABEL */}
-          <p
-            className="
-              mb-5
-              text-sm
-              font-black
-              uppercase
-              tracking-[0.45em]
-              text-red-500
-            "
-          >
-            Launcher
-          </p>
-
-          {/* TITLE */}
-          <h1
-            className="
-              text-7xl
-              font-black
-              uppercase
-              leading-[0.95]
-              tracking-[-4px]
-              text-red-600
-            "
-          >
-            One Place
-          </h1>
-
-          <h1
-            className="
-              text-7xl
-              font-black
-              uppercase
-              leading-[0.95]
-              tracking-[-4px]
-              text-white-600
-            "
-          >
-            For Every
-          </h1>
-
-          <h1
-            className="
-              text-7xl
-              font-black
-              uppercase
-              leading-[0.95]
-              tracking-[-4px]
-              text-orange-600
-            "
-          >
-            Experience
-          </h1>
-
-          {/* DESCRIPTION */}
-          <p
-            className="
-              mt-10
-              max-w-[620px]
-              text-lg
-              leading-relaxed
-              text-white/65
-            "
-          >
-            Download games, receive updates,
-            manage your account, connect with
-            friends and access every Duckzr
-            Studios experience through one
-            unified launcher.
-          </p>
-
-          {/* BUTTONS */}
-          <div className="mt-14 flex items-center gap-6">
-
-            {/* DOWNLOAD */}
-            <button
-              className="
-                group
-                relative
-                flex
-                left-3
-                h-[78px]
-                w-[250px]
-                overflow-hidden
-                border
-                border-red-500
-                bg-white/15
-              "
-            >
-
-              {/* FILL */}
-              <div
-                className="
-                  absolute
-                  left-[-12px]
-                  top-0
-                  h-full
-                  w-[72px]
-                  bg-red-500
-                  transition-all
-                  duration-500
-                  group-hover:w-[400px]
-                "
-              />
-
-              {/* CONTENT */}
-              <div
-                className="
-                  relative
-                  z-20
-                  flex
-                  items-center
-                  gap-8
-                  px-7
-                "
-              >
-
-                {/* ICON */}
-                <div
-                  className="
-                    flex
-                    absolute
-                    left-9
-                    h-[42px]
-                    w-[42px]
-                    items-center
-                    justify-center
-                    rounded-full
-                    border
-                    bg-white
-                    border-white/40
-                    text-black
-                    transition-all
-                    duration-500
-                    group-hover:-translate-x-[-166px]
-                    group-hover:border-black
-                    group-hover:text-black
-                  "
-                >
-
-                  <Download size={22} />
-
-                </div>
-
-                {/* TEXT */}
-                <span
-                  className="
-                    text-lg
-                    absolute
-                    left-21
-                    font-black
-                    uppercase
-                    tracking-[0.1em]
-                    text-white
-                    transition-all
-                    duration-800
-                    group-hover:text-black
-                  "
-                >
-                  Download
-                </span>
-
-              </div>
-
-            </button>
-
-            {/* LEARN MORE */}
-            <button
-              className="
-                flex
-                h-[78px]
-                items-center
-                gap-4
-                border
-                border-white/10
-                bg-white/5
-                px-8
-                text-white
-                transition-all
-                duration-300
-                hover:border-red-500
-                hover:bg-red-500
-                hover:text-black
-              "
-            >
-
-              <ArrowRight size={22} />
-
-              <span
-                className="
-                  text-sm
-                  font-black
-                  uppercase
-                  tracking-[0.2em]
-                "
-              >
-                Learn More
-              </span>
-
-            </button>
-
-          </div>
-
+export default function LauncherSection(){
+  const locale=useContext(LocaleContext);
+  const t=labels[locale];
+  const [copied,setCopied]=useState(false);
+  const modal=useRef<HTMLDialogElement>(null);
+  async function copyLink(){
+    const url=new URL(installer,location.origin).href;
+    try{
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      window.setTimeout(()=>setCopied(false),2500);
+    }catch{window.prompt(t.copy,url);}
+  }
+  return <section className={s.launcher} aria-labelledby="launcher-heading">
+    <div className={s.inner}>
+      <div className={s.copy}>
+        <div className={s.kicker}>Launcher</div>
+        <h2 id="launcher-heading">{t.lines.map(line=><span key={line}>{line} </span>)}</h2>
+        <p>{t.intro}</p>
+        <div className={s.actions}>
+          <a className={motion.button+" "+s.desktop} href={installer} download aria-label={t.download+" · Windows"}>
+            <i aria-hidden="true"><Download size={21}/></i><span>{t.download}</span>
+          </a>
+          <button type="button" className={motion.button+" "+s.mobile} onClick={copyLink}>
+            <i aria-hidden="true">{copied?<Check size={20}/>:<Copy size={20}/>}</i>
+            <span aria-live="polite">{copied?t.done:t.copy}</span>
+          </button>
+          <a className={s.more} href={"/"+locale+"/launcher"}>{t.more}<ArrowRight size={21}/></a>
         </div>
-
-        {/* ========================= */}
-        {/* RIGHT IMAGE */}
-        {/* ========================= */}
-
-        <div
-          className="
-            relative
-            flex
-            h-[760px]
-            w-470
-            items-center
-            justify-center
-          "
-        >
-
-          {/* BACK PANEL */}
-          <div
-            className="
-              absolute
-              right-[-40px]
-              top-[40px]
-              h-full
-              w-480
-              rounded-[32px]
-              bg-red-600
-              opacity-40
-            "
-          />
-
-          {/* MAIN PANEL */}
-          <div
-            className="
-              relative
-              h-full
-              w-470
-              overflow-hidden
-              rounded-[32px]
-              border
-              border-white/10
-              bg-[#151515]
-              shadow-[0_40px_120px_rgba(0,0,0,0.6)]
-            "
-          >
-
-            <Image
-              src="/launcherSiteImage.png"
-              alt="Duckzr Launcher"
-              fill
-              className="
-                object-cover
-                transition-transform
-                duration-700
-                hover:scale-[1.02]
-              "
-            />
-
-            {/* IMAGE OVERLAY */}
-            <div
-              className="
-                absolute
-                inset-0
-                bg-gradient-to-t
-                from-black/50
-                via-transparent
-                to-transparent
-              "
-            />
-
-          </div>
-
-        </div>
-
+        <small className={s.desktop}>Windows · DuckzrHubSetup.exe</small>
+        <small className={s.mobile}>{t.hint}</small>
       </div>
-
-    </section>
-  );
+      <button className={s.shot} type="button" onClick={()=>modal.current?.showModal()} aria-label={t.expand} aria-haspopup="dialog">
+        <Image src="/launcherSiteImage.png" width={1672} height={941} sizes="(max-width: 950px) 90vw, 52vw" alt="Duckzr Studios Launcher"/>
+        <span><Expand size={19}/></span>
+      </button>
+    </div>
+    <dialog ref={modal} className={s.dialog} aria-label={t.expand} onClick={e=>{if(e.target===e.currentTarget)modal.current?.close();}}>
+      <Image src="/launcherSiteImage.png" width={1672} height={941} sizes="94vw" alt="Duckzr Studios Launcher"/>
+      <button type="button" aria-label={t.close} onClick={()=>modal.current?.close()}><X/></button>
+    </dialog>
+  </section>;
 }

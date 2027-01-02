@@ -1,0 +1,218 @@
+[
+  {
+    "id": 1,
+    "game": "VEYRA",
+    "team": 0,
+    "pt": "Programação de gameplay",
+    "en": "Gameplay programming",
+    "es": "Programación de gameplay",
+    "skills": "C# · Unity · FPS"
+  },
+  {
+    "id": 2,
+    "game": "VEYRA",
+    "team": 0,
+    "pt": "Engenharia de redes",
+    "en": "Network engineering",
+    "es": "Ingeniería de redes",
+    "skills": "Netcode · UDP · C#"
+  },
+  {
+    "id": 3,
+    "game": "VEYRA",
+    "team": 1,
+    "pt": "Arte de personagens",
+    "en": "Character art",
+    "es": "Arte de personajes",
+    "skills": "3D · PBR · Rigging"
+  },
+  {
+    "id": 4,
+    "game": "VEYRA",
+    "team": 1,
+    "pt": "Animação em primeira pessoa",
+    "en": "First-person animation",
+    "es": "Animación en primera persona",
+    "skills": "FPS · IK · Unity"
+  },
+  {
+    "id": 5,
+    "game": "VEYRA",
+    "team": 2,
+    "pt": "Design de mapas competitivos",
+    "en": "Competitive level design",
+    "es": "Diseño de mapas competitivos",
+    "skills": "Blockout · 5v5 · Playtesting"
+  },
+  {
+    "id": 6,
+    "game": "VEYRA",
+    "team": 2,
+    "pt": "Design de habilidades",
+    "en": "Ability design",
+    "es": "Diseño de habilidades",
+    "skills": "Balance · Prototyping"
+  },
+  {
+    "id": 7,
+    "game": "VEYRA",
+    "team": 1,
+    "pt": "Efeitos visuais",
+    "en": "Visual effects",
+    "es": "Efectos visuales",
+    "skills": "Shader Graph · VFX Graph"
+  },
+  {
+    "id": 8,
+    "game": "VEYRA",
+    "team": 3,
+    "pt": "Áudio competitivo",
+    "en": "Competitive audio",
+    "es": "Audio competitivo",
+    "skills": "Spatial audio · Unity"
+  },
+  {
+    "id": 9,
+    "game": "VEYRA",
+    "team": 4,
+    "pt": "Testes multiplayer",
+    "en": "Multiplayer QA",
+    "es": "Pruebas multijugador",
+    "skills": "QA · Latency · Regression"
+  },
+  {
+    "id": 10,
+    "game": "ASHEN",
+    "team": 1,
+    "pt": "Arte de ambientes",
+    "en": "Environment art",
+    "es": "Arte de entornos",
+    "skills": "Modular 3D · URP"
+  },
+  {
+    "id": 11,
+    "game": "ASHEN",
+    "team": 1,
+    "pt": "Iluminação técnica",
+    "en": "Technical lighting",
+    "es": "Iluminación técnica",
+    "skills": "Lightmaps · URP · Profiling"
+  },
+  {
+    "id": 12,
+    "game": "ASHEN",
+    "team": 2,
+    "pt": "Design narrativo",
+    "en": "Narrative design",
+    "es": "Diseño narrativo",
+    "skills": "Horror · Storyboarding"
+  },
+  {
+    "id": 13,
+    "game": "ASHEN",
+    "team": 3,
+    "pt": "Design de som",
+    "en": "Sound design",
+    "es": "Diseño de sonido",
+    "skills": "Foley · Ambience · 3D"
+  },
+  {
+    "id": 14,
+    "game": "ASHEN",
+    "team": 0,
+    "pt": "Programação de IA",
+    "en": "AI programming",
+    "es": "Programación de IA",
+    "skills": "C# · Navigation · State machines"
+  },
+  {
+    "id": 15,
+    "game": "ASHEN",
+    "team": 4,
+    "pt": "Testes de compatibilidade",
+    "en": "Compatibility QA",
+    "es": "Pruebas de compatibilidad",
+    "skills": "Windows · GPU · QA"
+  },
+  {
+    "id": 16,
+    "game": "APEXIS RACING",
+    "team": 0,
+    "pt": "Física de veículos",
+    "en": "Vehicle physics",
+    "es": "Física de vehículos",
+    "skills": "C# · Physics · Telemetry"
+  },
+  {
+    "id": 17,
+    "game": "APEXIS RACING",
+    "team": 1,
+    "pt": "Modelagem automotiva",
+    "en": "Vehicle art",
+    "es": "Modelado de vehículos",
+    "skills": "Hard surface · LOD"
+  },
+  {
+    "id": 18,
+    "game": "APEXIS RACING",
+    "team": 2,
+    "pt": "Design de circuitos",
+    "en": "Track design",
+    "es": "Diseño de circuitos",
+    "skills": "Spline · Blockout · Racing"
+  },
+  {
+    "id": 19,
+    "game": "DUCKZR STUDIOS",
+    "team": 0,
+    "pt": "Engenharia de backend",
+    "en": "Backend engineering",
+    "es": "Ingeniería de backend",
+    "skills": "ASP.NET Core · EF Core"
+  },
+  {
+    "id": 20,
+    "game": "DUCKZR STUDIOS",
+    "team": 0,
+    "pt": "Desenvolvimento web",
+    "en": "Web development",
+    "es": "Desarrollo web",
+    "skills": "Next.js · TypeScript · React"
+  },
+  {
+    "id": 21,
+    "game": "DUCKZR STUDIOS",
+    "team": 0,
+    "pt": "Engenharia do launcher",
+    "en": "Launcher engineering",
+    "es": "Ingeniería del launcher",
+    "skills": "Windows · C# · Updates"
+  },
+  {
+    "id": 22,
+    "game": "DUCKZR STUDIOS",
+    "team": 5,
+    "pt": "Design de interfaces",
+    "en": "Interface design",
+    "es": "Diseño de interfaces",
+    "skills": "Figma · UI · UX"
+  },
+  {
+    "id": 23,
+    "game": "DUCKZR STUDIOS",
+    "team": 4,
+    "pt": "Automação de testes",
+    "en": "Test automation",
+    "es": "Automatización de pruebas",
+    "skills": "CI · Playwright · xUnit"
+  },
+  {
+    "id": 24,
+    "game": "DUCKZR STUDIOS",
+    "team": 5,
+    "pt": "Gestão de comunidade",
+    "en": "Community management",
+    "es": "Gestión de comunidad",
+    "skills": "Discord · PT · EN"
+  }
+]

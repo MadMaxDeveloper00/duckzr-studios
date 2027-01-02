@@ -55,7 +55,7 @@ export default function SettingsSidebar({
   return (
     <aside
       className="
-        w-[320px]
+        w-full lg:w-[280px] lg:shrink-0
         border-r
         border-white/10
         bg-[#111111]
@@ -75,7 +75,7 @@ export default function SettingsSidebar({
         Settings
       </h1>
 
-      <div className="space-y-2 relative top-5">
+      <div className="flex overflow-x-auto lg:flex-col lg:space-y-2 relative lg:top-5">
 
         {items.map(item => {
 
@@ -89,8 +89,8 @@ export default function SettingsSidebar({
               key={item.id}
               onClick={() => setTab(item.id)}
               className={`
-                w-full
-                h-[65px]
+                w-auto shrink-0 whitespace-nowrap lg:w-full
+                h-[55px]
                 flex items-center gap-4
                 px-5
                 rounded-xl

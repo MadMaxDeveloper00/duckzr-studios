@@ -1,0 +1,19 @@
+.button{
+  --edge:22%;--red:#cc1429;--ease:cubic-bezier(.22,.72,.17,1);
+  position:relative;isolation:isolate;display:inline-grid;place-items:center;container-type:inline-size;
+  width:100%;min-height:62px;padding:0;overflow:hidden;border:1px solid #ec2037;background:#212125;
+  color:white;cursor:pointer;text-decoration:none;transition:background .3s,border-color .3s,transform .22s;
+}
+.button:before{content:"";position:absolute;inset:0;background:var(--red);transform-origin:left;transform:scaleX(.22);transition:transform .52s var(--ease)}
+.button i{position:absolute;z-index:2;left:var(--edge);transform:translateX(-50%);width:clamp(32px,16cqw,44px);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:#fbfffe;color:#141417;transition:left .52s var(--ease),color .28s,background .28s}
+.button span{position:relative;display:block;left:14%;width:64%;text-align:center;font-size:clamp(12px,5.4cqw,17px);letter-spacing:.055em;font-weight:850;text-transform:uppercase;line-height:1.18;transition:left .48s var(--ease),opacity .18s}
+.button:is(:hover,:focus-visible,:active){border-color:#ff3746}
+.button:is(:hover,:focus-visible,:active):before{transform:scaleX(1)}
+.button:is(:hover,:focus-visible,:active) i{left:86%;background:#151517;color:white}
+.button:is(:hover,:focus-visible,:active) span{left:-11%;animation:swap .52s both}
+.button:focus-visible{outline:2px solid white;outline-offset:4px}
+.button:active{transform:scale(.98)}
+.button:is(:hover,:focus-visible) svg{animation:kick .52s ease-out}
+@keyframes kick{0%,100%{transform:none}35%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+@keyframes swap{0%,100%{opacity:1}14%,46%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.button,.button:before,.button i,.button span,.button svg{transition:none!important;animation:none!important}}

@@ -1,4 +1,5 @@
 "use client";
+import ProfileMedia from "@/components/ui/ProfileMedia";
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
@@ -240,12 +241,6 @@ export default function AuthCallbackPage() {
   // DUCKZR AVATAR
   // ============================================================
 
-  const duckzrAvatar =
-    avatar
-      ? avatar.startsWith("http")
-        ? avatar
-        : `https://duckzr-studios-api-production.up.railway.app/avatars/${avatar}`
-      : "/default.png";
 
   // ============================================================
   // INVALID CALLBACK
@@ -492,11 +487,7 @@ export default function AuthCallbackPage() {
             "
           >
 
-            <Image
-              src={duckzrAvatar}
-              alt="Duckzr account"
-              width={82}
-              height={82}
+            <ProfileMedia value={avatar} alt="Duckzr account"
               className="
                 h-[82px]
                 w-[82px]

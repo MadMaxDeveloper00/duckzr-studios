@@ -76,7 +76,7 @@
   .head{margin-bottom:12px}
   .panel nav{display:grid}
   .panel nav a{padding:0 14px;font-size:16px;text-transform:uppercase;letter-spacing:.055em;min-height:48px}
-  .grid{order:3;grid-template-columns:1fr;margin-top:20px;gap:16px}
+  .panel .grid{display:none}
   .tools{display:grid;grid-template-columns:minmax(0,1fr);margin-top:12px;gap:4px}
   .tools>*{justify-content:center}
   .search{margin:0 auto 8px}
@@ -84,3 +84,5 @@
 @media(prefers-reduced-motion:reduce){.panel[open],.bar,.brand,.panel a,.bar a{animation:none;transition:none}}
 
 
+
+.bar .account img.avatar{width:39px;height:39px;border-radius:50%;object-fit:cover;flex:none;background:#202020}

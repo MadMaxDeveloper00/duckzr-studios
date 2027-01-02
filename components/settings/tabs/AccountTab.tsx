@@ -1,4 +1,5 @@
 "use client";
+import ProfileMedia from "@/components/ui/ProfileMedia";
 
 import {
   BadgeCheck,
@@ -288,14 +289,14 @@ export default function AccountTab() {
         <div
           className="
             relative
-            left-85
+            
             top-10
             overflow-hidden
             rounded-[32px]
             border border-white/10
             bg-[#101010]
-            w-[1500px]
-            h-[1000px]
+            w-full max-w-[1500px]
+            min-h-[800px] pb-16
             mx-auto
           "
         >
@@ -315,28 +316,22 @@ export default function AccountTab() {
           <div
             className="
               relative
-              h-[280px]
+              h-[clamp(200px,24vw,320px)]
               overflow-hidden
               border-b border-white/10
             "
           >
 
-            <img
-              src={
-                user?.banner
-                  ? `/banners/${user.banner}`
-                  : "/images/settings/DuckzrStudios_LoginBG_Interface.png"
-              }
-              alt="Banner"
+            <ProfileMedia kind="banner" value={user?.banner} alt=""
               className="
                 absolute inset-0
                 w-full h-full
                 object-cover
-                opacity-50
+                object-[70%_50%]
               "
             />
 
-            <div className="absolute inset-0 bg-black/60" />
+            <div className="absolute inset-0 bg-black/10" />
 
             <div
               className="
@@ -351,7 +346,7 @@ export default function AccountTab() {
 
               <h1
                 className="
-                  text-[140px]
+                  text-[clamp(40px,7vw,110px)]
                   font-black
                   uppercase
                   tracking-[-0.08em]
@@ -414,11 +409,10 @@ export default function AccountTab() {
 
                 <div className="relative group">
 
-                  <img
-                    src={`/avatars/${user?.avatar}`}
+                  <ProfileMedia value={user?.avatar}
                     alt={user?.username}
                     className="
-                      w-40 h-40
+                      w-28 h-28 md:w-40 md:h-40
                       rounded-full
                       object-cover
                       border-[5px]
@@ -650,8 +644,7 @@ export default function AccountTab() {
                 mt-16
                 relative
                 top-10
-                w-250
-                left-50
+                w-full
               "
             >
 
